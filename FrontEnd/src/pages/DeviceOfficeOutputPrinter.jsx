@@ -78,6 +78,7 @@ export default function DeviceOfficeOutputPrinter() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -170,6 +171,11 @@ export default function DeviceOfficeOutputPrinter() {
                   <div className="printer-summary-bar" style={{ background: "#1e88e5" }} />
                   <p className="printer-summary-label">In Store</p>
                   <p className="printer-summary-value">{inStore} Unit</p>
+                </div>
+                <div className="printer-summary-card stagger-item">
+                  <div className="printer-summary-bar" style={{ background: "#e53935" }} />
+                  <p className="printer-summary-label">Broken</p>
+                  <p className="printer-summary-value">{broken} Unit</p>
                 </div>
               </div>
 

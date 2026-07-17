@@ -47,6 +47,7 @@ border-top:4px solid transparent;
 .bat-summary-purple { border-top-color: #c837ff; }
 .bat-summary-green  { border-top-color: #43a047; }
 .bat-summary-blue   { border-top-color: #1e88e5; }
+.bat-summary-red    { border-top-color: #e53935; }
 
 .bat-summary-label {
 font-size: 0.72rem;

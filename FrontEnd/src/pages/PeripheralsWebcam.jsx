@@ -78,6 +78,7 @@ export default function PeripheralsWebcam() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -166,6 +167,11 @@ export default function PeripheralsWebcam() {
               <div className="webcam-summary-card webcam-summary-blue stagger-item">
                 <span className="webcam-summary-label">In Store</span>
                 <span className="webcam-summary-value">{inStore} Unit</span>
+              </div>
+
+              <div className="webcam-summary-card webcam-summary-red stagger-item">
+                <span className="webcam-summary-label">Broken</span>
+                <span className="webcam-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

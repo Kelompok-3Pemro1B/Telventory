@@ -76,6 +76,7 @@ border-top:4px solid transparent;
 .ndw-summary-yellow { border-top-color: #f5a623; }
 .ndw-summary-green  { border-top-color: #43a047; }
 .ndw-summary-blue   { border-top-color: #1e88e5; }
+.ndw-summary-red    { border-top-color: #e53935; }
 
 .ndw-summary-label {
 font-size: 0.72rem;

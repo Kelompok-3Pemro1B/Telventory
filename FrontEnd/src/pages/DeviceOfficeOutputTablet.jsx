@@ -76,6 +76,7 @@ export default function DeviceOfficeOutputTablet() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -168,6 +169,11 @@ export default function DeviceOfficeOutputTablet() {
                   <div className="tablet-summary-bar" style={{ background: "#1e88e5" }} />
                   <p className="tablet-summary-label">In Store</p>
                   <p className="tablet-summary-value">{inStore} Unit</p>
+                </div>
+                <div className="tablet-summary-card stagger-item">
+                  <div className="tablet-summary-bar" style={{ background: "#e53935" }} />
+                  <p className="tablet-summary-label">Broken</p>
+                  <p className="tablet-summary-value">{broken} Unit</p>
                 </div>
               </div>
 

@@ -77,6 +77,7 @@ border-top:4px solid transparent;
 .fts-summary-purple { border-top-color: #8e24aa; }
 .fts-summary-green  { border-top-color: #43a047; }
 .fts-summary-blue   { border-top-color: #1e88e5; }
+.fts-summary-red    { border-top-color: #e53935; }
 
 .fts-summary-label {
 font-size: 0.72rem;

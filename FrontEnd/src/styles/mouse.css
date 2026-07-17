@@ -81,6 +81,7 @@ border-top-color: #f5a623;
 .ms-summary-purple { border-top-color: #8e24aa; }
 .ms-summary-green  { border-top-color: #43a047; }
 .ms-summary-blue   { border-top-color: #1e88e5; }
+.ms-summary-red    { border-top-color: #e53935; }
 
 .ms-summary-label {
 font-size: 0.72rem;

@@ -74,6 +74,7 @@ export default function PeripheralsHubAdaptor() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -162,6 +163,11 @@ export default function PeripheralsHubAdaptor() {
               <div className="hba-summary-card hba-summary-blue stagger-item">
                 <span className="hba-summary-label">In Store</span>
                 <span className="hba-summary-value">{inStore} Unit</span>
+              </div>
+
+              <div className="hba-summary-card hba-summary-red stagger-item">
+                <span className="hba-summary-label">Broken</span>
+                <span className="hba-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

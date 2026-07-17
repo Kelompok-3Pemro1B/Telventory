@@ -76,6 +76,7 @@ export default function DeviceOfficeOutputCast() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -168,6 +169,11 @@ export default function DeviceOfficeOutputCast() {
                   <div className="cast-summary-bar" style={{ background: "#1e88e5" }} />
                   <p className="cast-summary-label">In Store</p>
                   <p className="cast-summary-value">{inStore} Unit</p>
+                </div>
+                <div className="cast-summary-card stagger-item">
+                  <div className="cast-summary-bar" style={{ background: "#e53935" }} />
+                  <p className="cast-summary-label">Broken</p>
+                  <p className="cast-summary-value">{broken} Unit</p>
                 </div>
               </div>
 

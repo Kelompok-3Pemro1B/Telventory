@@ -76,6 +76,7 @@ export default function PeripheralsKeyboard() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -164,6 +165,11 @@ export default function PeripheralsKeyboard() {
               <div className="kyb-summary-card kyb-summary-blue stagger-item">
                 <span className="kyb-summary-label">In Store</span>
                 <span className="kyb-summary-value">{inStore} Unit</span>
+              </div>
+
+              <div className="kyb-summary-card kyb-summary-red stagger-item">
+                <span className="kyb-summary-label">Broken</span>
+                <span className="kyb-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

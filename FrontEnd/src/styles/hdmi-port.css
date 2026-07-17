@@ -48,6 +48,7 @@ border-top:4px solid transparent;
 .hdmi-summary-yellow { border-top-color: #f5a623; }
 .hdmi-summary-green  { border-top-color: #43a047; }
 .hdmi-summary-blue   { border-top-color: #1e88e5; }
+.hdmi-summary-red    { border-top-color: #e53935; }
 
 .hdmi-summary-label {
 font-size: 0.72rem;

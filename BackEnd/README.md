@@ -118,6 +118,7 @@ python scripts/backfill_embeddings.py
 
 ```bash
 uvicorn app.main:app --reload --port 8787
+uvicorn app.main:app --host 0.0.0.0 --reload --port 8787
 ```
 
 API akan tersedia di

@@ -77,6 +77,7 @@ export default function PeripheralsMSW() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -168,6 +169,11 @@ export default function PeripheralsMSW() {
               <div className="msw-summary-card msw-summary-blue stagger-item">
                   <span className="msw-summary-label">In Store</span>
                   <span className="msw-summary-value">{inStore} Unit</span>
+              </div>
+
+              <div className="msw-summary-card msw-summary-red stagger-item">
+                  <span className="msw-summary-label">Broken</span>
+                  <span className="msw-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

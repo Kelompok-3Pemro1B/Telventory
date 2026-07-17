@@ -48,6 +48,7 @@ border-top:4px solid transparent;
 .webcam-summary-yellow { border-top-color: #f5a623; }
 .webcam-summary-green  { border-top-color: #43a047; }
 .webcam-summary-blue   { border-top-color: #1e88e5; }
+.webcam-summary-red    { border-top-color: #e53935; }
 
 .webcam-summary-label {
 font-size: 0.72rem;

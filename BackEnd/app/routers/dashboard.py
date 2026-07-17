@@ -111,10 +111,10 @@ async def dashboard_summary(user: PublicUser = Depends(get_current_user)):
     low_stock.sort(key=lambda item: item["qty"])
 
     summary_cards = [
-        {"label": "Device Broken", "value": f"{broken_count} pcs", "color": "#e53935"},
+        {"label": "Device Broken", "value": f"{broken_count} Pcs", "color": "#e53935"},
         {"label": "Device in Use", "value": f"{in_use_count} Pcs", "color": "#f5a623"},
-        {"label": "Total Item", "value": f"{total_count} pcs", "color": "#43a047"},
-        {"label": "Device in Store", "value": f"{in_store_count} pcs", "color": "#1e88e5"},
+        {"label": "Total Item", "value": f"{total_count} Pcs", "color": "#43a047"},
+        {"label": "Device in Store", "value": f"{in_store_count} Pcs", "color": "#1e88e5"},
     ]
 
     # "Availability Percentage" per kategori = persentase unit yang

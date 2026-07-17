@@ -78,6 +78,7 @@ export default function DeviceOfficeOutputUPS() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -171,6 +172,11 @@ export default function DeviceOfficeOutputUPS() {
                   <div className="ups-summary-bar" style={{ background: "#1e88e5" }} />
                   <p className="ups-summary-label">In Store</p>
                   <p className="ups-summary-value">{inStore} Unit</p>
+                </div>
+                <div className="ups-summary-card stagger-item">
+                  <div className="ups-summary-bar" style={{ background: "#e53935" }} />
+                  <p className="ups-summary-label">Broken</p>
+                  <p className="ups-summary-value">{broken} Unit</p>
                 </div>
               </div>
 

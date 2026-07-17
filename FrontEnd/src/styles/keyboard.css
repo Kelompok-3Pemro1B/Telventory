@@ -48,6 +48,7 @@ border-top:4px solid transparent;
 .kyb-summary-yellow { border-top-color: #f5a623; }
 .kyb-summary-green  { border-top-color: #43a047; }
 .kyb-summary-blue   { border-top-color: #1e88e5; }
+.kyb-summary-red    { border-top-color: #e53935; }
 
 .kyb-summary-label {
 font-size: 0.72rem;

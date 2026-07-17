@@ -86,6 +86,7 @@ export default function NetworkPort() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -172,6 +173,10 @@ export default function NetworkPort() {
               <div className="pt-summary-card pt-summary-blue stagger-item">
                 <span className="pt-summary-label">In Store</span>
                 <span className="pt-summary-value">{inStore} Unit</span>
+              </div>
+              <div className="pt-summary-card pt-summary-red stagger-item">
+                <span className="pt-summary-label">Broken</span>
+                <span className="pt-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

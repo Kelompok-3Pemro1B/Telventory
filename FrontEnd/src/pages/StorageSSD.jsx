@@ -93,6 +93,11 @@ export default function StorageSSD() {
       value: filtered.filter((i) => i.action === "IN STORE").length,
       color: "#42A5F5",
     },
+    {
+      label: "Broken",
+      value: filtered.filter((i) => i.action === "BROKEN").length,
+      color: "#E53935",
+    },
   ];
 
   function openAddModal() {

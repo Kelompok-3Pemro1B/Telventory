@@ -35,7 +35,7 @@ border-color: #1e4fa8;
 .hdd-summary-grid{
 flex:1;
 display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
+grid-template-columns:repeat(4,minmax(0,1fr));
 gap:12px;
 min-width:0;
 }

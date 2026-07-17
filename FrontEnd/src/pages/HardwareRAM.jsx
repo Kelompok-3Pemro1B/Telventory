@@ -85,6 +85,7 @@ export default function HardwareRAM() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -165,6 +166,10 @@ export default function HardwareRAM() {
               <div className="ram-summary-card ram-summary-blue stagger-item">
                 <span className="ram-summary-label">In Store</span>
                 <span className="ram-summary-value">{inStore} Unit</span>
+              </div>
+              <div className="ram-summary-card ram-summary-red stagger-item">
+                <span className="ram-summary-label">Broken</span>
+                <span className="ram-summary-value">{broken} Unit</span>
               </div>
 
               <div className="ram-year-wrap">

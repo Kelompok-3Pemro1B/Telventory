@@ -94,6 +94,11 @@ export default function ListPC() {
             value: filteredAssets.filter((a) => a.condition === "Bad" || a.condition === "Very Bad").length,
             color: "#e53935",
           },
+          {
+            label: "Broken",
+            value: filteredAssets.filter((a) => (a.action || "").trim().toUpperCase() === "BROKEN").length,
+            color: "#9c27b0",
+          },
         ]
       : [
           {
@@ -106,6 +111,11 @@ export default function ListPC() {
             label: "In Store",
             value: filteredAssets.filter((a) => a.action === "IN STORE").length,
             color: "#e53935",
+          },
+          {
+            label: "Broken",
+            value: filteredAssets.filter((a) => (a.action || "").trim().toUpperCase() === "BROKEN").length,
+            color: "#9c27b0",
           },
         ];
 

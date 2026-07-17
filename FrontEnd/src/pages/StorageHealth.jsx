@@ -81,11 +81,13 @@ export default function StorageHealth() {
 
   const summary = [
     {
+      label: "Very Good",
+      value: filtered.filter((i) => normalizeCondition(i.condition) === "very good").length,
+      color: "#43a047",
+    },
+    {
       label: "Good",
-      value: filtered.filter((i) => {
-        const c = normalizeCondition(i.condition);
-        return c === "very good" || c === "good";
-      }).length,
+      value: filtered.filter((i) => normalizeCondition(i.condition) === "good").length,
       color: "#1e88e5",
     },
     {

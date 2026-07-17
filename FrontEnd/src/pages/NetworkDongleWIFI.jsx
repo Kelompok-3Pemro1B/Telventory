@@ -87,6 +87,7 @@ export default function NetworkDongleWiFi() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -170,6 +171,10 @@ export default function NetworkDongleWiFi() {
               <div className="ndw-summary-card ndw-summary-blue stagger-item">
                 <span className="ndw-summary-label">In Store</span>
                 <span className="ndw-summary-value">{inStore} Unit</span>
+              </div>
+              <div className="ndw-summary-card ndw-summary-red stagger-item">
+                <span className="ndw-summary-label">Broken</span>
+                <span className="ndw-summary-value">{broken} Unit</span>
               </div>
 
               <div className="ndw-year-wrap">

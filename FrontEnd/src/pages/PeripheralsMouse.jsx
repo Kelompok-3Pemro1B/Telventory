@@ -73,6 +73,7 @@ export default function PeripheralsMouse() {
   const totalStock = filtered.length;
   const inUse = filtered.filter((a) => a.action === "IN USE").length;
   const inStore = filtered.filter((a) => a.action === "IN STORE").length;
+  const broken = filtered.filter((a) => a.action === "BROKEN").length;
 
   function openAddModal() {
     setFormData(emptyForm);
@@ -163,6 +164,11 @@ export default function PeripheralsMouse() {
               <div className="ms-summary-card ms-summary-blue stagger-item">
                 <span className="ms-summary-label">In Store</span>
                 <span className="ms-summary-value">{inStore} Unit</span>
+              </div>
+
+              <div className="ms-summary-card ms-summary-red stagger-item">
+                <span className="ms-summary-label">Broken</span>
+                <span className="ms-summary-value">{broken} Unit</span>
               </div>
 
               {isAdmin && (

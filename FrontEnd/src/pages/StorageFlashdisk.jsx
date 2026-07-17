@@ -83,6 +83,11 @@ export default function StorageFlashdisk() {
       value: filtered.filter((i) => i.action === "IN STORE").length,
       color: "#42a5f5",
     },
+    {
+      label: "Broken",
+      value: filtered.filter((i) => i.action === "BROKEN").length,
+      color: "#e53935",
+    },
   ];
 
   function openAddModal() {
