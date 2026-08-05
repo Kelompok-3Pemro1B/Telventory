@@ -89,6 +89,21 @@ def row_to_public_user(row: dict[str, Any]) -> PublicUser:
         role=role,
         status=status,
         adminRequestStatus=admin_request_status,
+        mustChangePassword=bool(row.get("must_change_password") or False),
+    )
+
+
+def row_to_public_account_request(row: dict[str, Any]) -> "PublicAccountRequest":
+    """1 baris tabel account_requests (format asli DB) -> format API."""
+    from app.models.user import PublicAccountRequest  # local import: hindari circular import
+
+    return PublicAccountRequest(
+        id=row["id"],
+        fullName=row["full_name"],
+        email=row["email"],
+        department=row["department"],
+        status=row.get("status") or "pending",
+        createdAt=str(row.get("created_at") or ""),
     )
 
 

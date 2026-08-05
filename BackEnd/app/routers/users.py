@@ -31,18 +31,12 @@ async def list_users(requester: PublicUser = Depends(require_admin)):
     )
     return {"users": [row_to_public_user(r) for r in res.data]}
 
-
-@router.get("/pending")
-async def list_pending_users(requester: PublicUser = Depends(require_admin)):
-    supabase = get_supabase()
-    res = (
-        supabase.table("users")
-        .select("*")
-        .eq("status", PENDING_DB)
-        .order("id", desc=False)
-        .execute()
-    )
-    return {"users": [row_to_public_user(r) for r in res.data]}
+# GET /users/pending dan POST /users/{id}/approve|decline (untuk
+# self-registration lama) SUDAH DIHAPUS — diganti alur "pengajuan akun"
+# di app/routers/account_requests.py (GET /account-requests,
+# POST /account-requests/{id}/approve|decline). Sekarang setiap baris
+# di tabel `users` sudah pasti berstatus approved sejak awal, dibuat
+# admin lewat approve_account_request().
 
 
 @router.post("/request-admin")
@@ -133,61 +127,6 @@ async def decline_admin_request(user_id: int, requester: PublicUser = Depends(re
         type="Updated",
         title="Admin access declined",
         description=f"{requester.name} declined {existing.data[0]['full_name']}'s admin access request",
-        user_name=requester.name,
-    )
-    return {"success": True}
-
-
-@router.post("/{user_id}/approve")
-async def approve_user(user_id: int, requester: PublicUser = Depends(require_admin)):
-    supabase = get_supabase()
-    existing = supabase.table("users").select("*").eq("id", user_id).limit(1).execute()
-    if not existing.data:
-        raise HTTPException(404, "Request not found.")
-
-    # Approve HANYA mengubah status, bukan role. User yang di-approve
-    # tetap role "user" sampai ada Superuser yang mempromosikannya.
-    supabase.table("users").update({"status": APPROVED_DB}).eq("id", user_id).execute()
-    updated = supabase.table("users").select("*").eq("id", user_id).limit(1).execute()
-
-    log_activity(
-        type="Updated",
-        title="Registration approved",
-        description=f"{requester.name} approved {existing.data[0]['full_name']}'s account request",
-        user_name=requester.name,
-    )
-    return {"user": row_to_public_user(updated.data[0])}
-
-
-@router.post("/{user_id}/decline")
-async def decline_user(user_id: int, requester: PublicUser = Depends(require_admin)):
-    supabase = get_supabase()
-    existing = (
-        supabase.table("users")
-        .select("*")
-        .eq("id", user_id)
-        .eq("status", PENDING_DB)
-        .limit(1)
-        .execute()
-    )
-    if not existing.data:
-        raise HTTPException(404, "Request not found.")
-
-    supabase.table("users").delete().eq("id", user_id).execute()
-    # Bersihkan juga akun Supabase Auth-nya (pakai auth_uid, BUKAN id
-    # bigint) supaya email bisa dipakai daftar ulang dan tidak ada
-    # akun Auth yatim piatu.
-    auth_uid = existing.data[0].get("auth_uid")
-    if auth_uid:
-        try:
-            supabase.auth.admin.delete_user(auth_uid)
-        except Exception:
-            pass
-
-    log_activity(
-        type="Deleted",
-        title="Registration declined",
-        description=f"{requester.name} declined {existing.data[0]['full_name']}'s account request",
         user_name=requester.name,
     )
     return {"success": True}

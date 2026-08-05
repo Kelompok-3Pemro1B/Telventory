@@ -1,19 +1,21 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import "../styles/auth.css";
 import { authService } from "../services/authService";
 
-export default function Register() {
-  const navigate = useNavigate();
+/**
+ * RequestAccount.jsx
+ * ------------------------------------------------------------------
+ * Menggantikan Register.jsx. User TIDAK membuat password sendiri di
+ * sini — cuma mengajukan nama, email, dan departemen. Admin yang akan
+ * membuatkan akunnya (dengan password default) lewat Admin Portal.
+ * ------------------------------------------------------------------
+ */
+export default function RequestAccount() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [department, setDepartment] = useState("");
-  const [employeeId, setEmployeeId] = useState("");
-  const [phone, setPhone] = useState("");
   const [agree, setAgree] = useState(true);
-  const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,21 +31,10 @@ export default function Register() {
 
     setIsSubmitting(true);
     try {
-      // Sekarang semua pendaftaran baru SELALU berstatus "pending" —
-      // tidak ada lagi kode rahasia untuk langsung jadi admin/superuser.
-      // Kenaikan role hanya bisa dilakukan Superuser lewat menu Admin
-      // setelah akun disetujui.
-      const result = await authService.register({
-        fullName,
-        email,
-        password,
-        department,
-        employeeId,
-        phone,
-      });
+      const result = await authService.requestAccount({ fullName, email, department });
       setSuccessMessage(result.message);
     } catch (err) {
-      setError(err.message || "Failed to create account.");
+      setError(err.message || "Failed to submit account request.");
     } finally {
       setIsSubmitting(false);
     }
@@ -53,7 +44,7 @@ export default function Register() {
     <div className="auth-layout register-layout page-enter">
       <div className="auth-right" style={{ borderRadius: "0 2rem 2rem 0" }}>
         <div className="auth-card">
-          <h2 className="auth-title">Get Started</h2>
+          <h2 className="auth-title">Request an Account</h2>
 
           {successMessage ? (
             <div className="field-group">
@@ -83,6 +74,9 @@ export default function Register() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
+              <span className="field-hint">
+                Your account details and default password will be sent here once approved.
+              </span>
             </div>
             <div className="field-wrap">
               <label className="field-label">Department *</label>
@@ -95,51 +89,6 @@ export default function Register() {
                 required
               />
             </div>
-            <div className="field-wrap">
-              <label className="field-label">Employee ID *</label>
-              <input
-                type="text"
-                className="field-input"
-                placeholder="e.g. EMP-059"
-                value={employeeId}
-                onChange={(e) => setEmployeeId(e.target.value)}
-                required
-              />
-              <span className="field-hint">Must be unique — this can't match another employee's ID.</span>
-            </div>
-            <div className="field-wrap">
-              <label className="field-label">Phone Number *</label>
-              <input
-                type="tel"
-                className="field-input"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-              />
-            </div>
-            <div className="field-wrap">
-              <label className="field-label">Password *</label>
-              <div className="input-icon-wrap">
-                <input
-                  type={showPass ? "text" : "password"}
-                  className="field-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
-                />
-                <button
-                  type="button"
-                  className="toggle-pass"
-                  onClick={() => setShowPass(!showPass)}
-                >
-                  {showPass ? <FaEyeSlash color="#000" /> : <FaEye color="#000" />}
-                </button>
-              </div>
-              <span className="field-hint">
-                Min. 8 characters, and not letters-only — add at least one number or symbol.
-              </span>
-            </div>
 
             {error && <span className="field-error">{error}</span>}
 
@@ -149,7 +98,7 @@ export default function Register() {
             </label>
 
             <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? "Creating Account..." : "Create Account"}
+              {isSubmitting ? "Submitting Request..." : "Submit Request"}
             </button>
           </form>
           )}
@@ -175,7 +124,7 @@ export default function Register() {
         </div>
         <div className="auth-hero">
           <h1>Join The Team!</h1>
-          <p>Enter your details to create an employee account</p>
+          <p>Request an account and an admin will set it up for you</p>
         </div>
         <div className="auth-waves" />
       </div>

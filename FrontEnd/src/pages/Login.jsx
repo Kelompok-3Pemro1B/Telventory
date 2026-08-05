@@ -106,8 +106,8 @@ export default function Login() {
 
           <p className="auth-switch">
             Don't Have An Account?{" "}
-            <Link to="/register" className="switch-link">
-              Create Account
+            <Link to="/request-account" className="switch-link">
+              Request Account
             </Link>
           </p>
         </div>

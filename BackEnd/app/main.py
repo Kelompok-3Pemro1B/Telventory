@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routers import assets, auth, chatbot, dashboard, reports, users
+from app.routers import account_requests, assets, auth, chatbot, dashboard, reports, users
 
 app = FastAPI(
     title="Telventory Systems API",
@@ -34,6 +34,7 @@ async def health():
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
+app.include_router(account_requests.router, prefix="/api")
 app.include_router(assets.router, prefix="/api")
 app.include_router(dashboard.router, prefix="/api")
 app.include_router(chatbot.router, prefix="/api")

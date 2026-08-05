@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
+import RequestAccount from "./pages/RequestAccount";
 import ForgotPassword from "./pages/ForgotPassword";
 import Dashboard from "./pages/Dashboard";
 import ListPC from "./pages/ListPC";
@@ -45,7 +45,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/request-account" element={<RequestAccount />} />
         <Route path="/forgot" element={<ForgotPassword />} />
         <Route path="/update-password" element={<UpdatePassword />} />
 

@@ -4,13 +4,18 @@ import { apiClient } from "./apiClient";
 /**
  * authService.js
  * ------------------------------------------------------------------
- * Login, register, forgot/reset password sekarang seluruhnya lewat
- * Supabase Auth langsung dari browser (supabase-js) — TIDAK lagi
- * lewat backend FastAPI untuk hal ini. Backend cuma dipakai untuk:
- *   - POST /auth/register  -> membuat baris profil di tabel `users`
- *                              (status selalu "pending", role "user")
- *   - GET  /auth/me         -> ambil profil (nama, role, status, dst)
- *                              berdasarkan token Supabase yang sedang aktif
+ * Login, forgot/reset password sekarang seluruhnya lewat Supabase Auth
+ * langsung dari browser (supabase-js) — TIDAK lagi lewat backend
+ * FastAPI untuk hal ini. Backend cuma dipakai untuk:
+ *   - POST /auth/request-account -> catat pengajuan akun (nama, email,
+ *                                    departemen) ke tabel `account_requests`.
+ *                                    TIDAK membuat akun Supabase Auth di
+ *                                    sini — itu baru terjadi saat admin
+ *                                    approve lewat Admin Portal.
+ *   - GET  /auth/me               -> ambil profil (nama, role, status, dst)
+ *                                    berdasarkan token Supabase yang aktif
+ *   - POST /auth/mark-password-changed -> tandai popup "ganti password
+ *                                    default" tidak perlu muncul lagi
  * ------------------------------------------------------------------
  */
 export const authService = {
@@ -52,48 +57,39 @@ export const authService = {
   },
 
   /**
-   * Register: buat baris profil (status "pending") lewat backend.
-   * Backend-lah yang membuat akun Supabase Auth-nya (pakai service_role
-   * key, admin.createUser) supaya email bisa langsung dianggap
-   * terverifikasi tanpa harus klik link konfirmasi dulu.
+   * Ajukan akun (pengganti register lama): cuma kirim nama, email,
+   * departemen — TIDAK ADA password di sini sama sekali. Backend cuma
+   * mencatat pengajuan ini ke tabel `account_requests`; akun beneran
+   * (Supabase Auth + password default) baru dibuat admin lewat Admin
+   * Portal setelah pengajuan di-approve.
    */
-  async register({ fullName, email, password, department, employeeId, phone }) {
+  async requestAccount({ fullName, email, department }) {
     const missing = [];
     if (!fullName?.trim()) missing.push("Full name");
     if (!email?.trim()) missing.push("Email");
     if (!department?.trim()) missing.push("Department");
-    if (!employeeId?.trim()) missing.push("Employee ID");
-    if (!phone?.trim()) missing.push("Phone number");
-    if (!password) missing.push("Password");
     if (missing.length > 0) {
       throw new Error(`${missing.join(", ")} ${missing.length > 1 ? "are" : "is"} required.`);
     }
-    if (password.length < 8) {
-      throw new Error("Password must be at least 8 characters long.");
-    }
-    if (/^[A-Za-z]+$/.test(password)) {
-      throw new Error("Password cannot be letters only — add a number or symbol too.");
-    }
 
     try {
-      return await apiClient.post("/auth/register", {
-        fullName,
-        email,
-        password,
-        department,
-        employeeId,
-        phone,
-      });
+      return await apiClient.post("/auth/request-account", { fullName, email, department });
     } catch (err) {
       const msg = (err.message || "").toLowerCase();
-      if (msg.includes("email")) {
+      if (msg.includes("already registered")) {
         throw new Error("This email is already registered. Please sign in instead.");
       }
-      if (msg.includes("unique") || msg.includes("duplicate") || msg.includes("409")) {
-        throw new Error("Some of the details you entered are already registered.");
+      if (msg.includes("pending request")) {
+        throw new Error("There is already a pending request for this email.");
       }
       throw err;
     }
+  },
+
+  /** Dipanggil TEPAT SETELAH updatePassword() sukses dari popup "Segera
+   * ganti password", supaya popup itu tidak muncul lagi setelahnya. */
+  async markPasswordChanged() {
+    return apiClient.post("/auth/mark-password-changed");
   },
 
   async me() {

@@ -48,9 +48,9 @@ export default function UserAccessManagement() {
   async function loadAll() {
     setLoading(true);
     try {
-      const [{ users: approved }, { users: pending }, { users: adminReqs }] = await Promise.all([
+      const [{ users: approved }, { requests: pending }, { users: adminReqs }] = await Promise.all([
         apiClient.get("/users"),
-        apiClient.get("/users/pending"),
+        apiClient.get("/account-requests"),
         apiClient.get("/users/admin-requests"),
       ]);
       setUsers(approved);
@@ -78,7 +78,10 @@ export default function UserAccessManagement() {
   async function handleApprove(id) {
     setPendingActionId(id);
     try {
-      const { user: approvedUser } = await apiClient.post(`/users/${id}/approve`);
+      // Approve = akun Supabase Auth baru dibuat sekarang, dengan password
+      // default ("telventory123") — user akan wajib menggantinya saat
+      // login pertama, dan menerima email berisi password tersebut.
+      const { user: approvedUser } = await apiClient.post(`/account-requests/${id}/approve`);
       setUsers((prev) => [approvedUser, ...prev]);
       setPendingRequests((prev) => prev.filter((req) => req.id !== id));
     } catch (err) {
@@ -91,7 +94,7 @@ export default function UserAccessManagement() {
   async function handleReject(id) {
     setPendingActionId(id);
     try {
-      await apiClient.post(`/users/${id}/decline`);
+      await apiClient.post(`/account-requests/${id}/decline`);
       setPendingRequests((prev) => prev.filter((req) => req.id !== id));
     } catch (err) {
       alert(err.message || "Failed to decline this request.");
@@ -276,20 +279,19 @@ export default function UserAccessManagement() {
                 <th>Name</th>
                 <th>Departement</th>
                 <th>Email</th>
-                <th>Employe ID</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="uam-empty-row">
+                  <td colSpan={5} className="uam-empty-row">
                     Loading...
                   </td>
                 </tr>
               ) : pendingRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="uam-empty-row">
+                  <td colSpan={5} className="uam-empty-row">
                     No pending requests.
                   </td>
                 </tr>
@@ -297,10 +299,9 @@ export default function UserAccessManagement() {
                 pendingRequests.map((req, idx) => (
                   <tr key={req.id}>
                     <td className="uam-col-no">{idx + 1}.</td>
-                    <td>{req.name}</td>
+                    <td>{req.fullName}</td>
                     <td>{req.department || "-"}</td>
                     <td>{req.email}</td>
-                    <td>{req.employeeId || "-"}</td>
                     <td>
                       <div className="uam-action-buttons">
                         <button

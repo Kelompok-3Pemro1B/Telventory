@@ -36,7 +36,10 @@ async def get_current_user(
     # Ambil data profil dari tabel public.users
     res = (
         supabase.table("users")
-        .select("id, auth_uid, full_name, email, employee_id, department, phone, role, status, admin_request_status")
+        .select(
+            "id, auth_uid, full_name, email, employee_id, department, phone, role, status, "
+            "admin_request_status, must_change_password"
+        )
         .eq("auth_uid", user_id)
         .limit(1)
         .execute()

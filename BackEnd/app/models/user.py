@@ -3,13 +3,22 @@ from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
 
-class RegisterRequest(BaseModel):
+class AccountRequestCreate(BaseModel):
+    """Form pengajuan akun publik (tanpa login) — cuma nama, email,
+    departemen. TIDAK ada password; password default dibuat sistem
+    saat admin menyetujui pengajuan (lihat routers/account_requests.py)."""
     fullName: str
     email: EmailStr
-    password: str
     department: str
-    employeeId: str
-    phone: str
+
+
+class PublicAccountRequest(BaseModel):
+    id: int
+    fullName: str
+    email: str
+    department: str
+    status: Literal["pending", "approved", "declined"]
+    createdAt: str
 
 
 class UpdateUserRequest(BaseModel):
@@ -32,9 +41,11 @@ class PublicUser(BaseModel):
     role: Literal["superuser", "admin", "user"]
     status: Literal["pending", "approved"] = "approved"
     adminRequestStatus: Optional[Literal["pending", "approved", "declined"]] = None
+    mustChangePassword: bool = False
 
 
 class PendingRegisterResponse(BaseModel):
+    """Dipakai sebagai response body POST /auth/request-account."""
     pending: bool = True
     message: str
 

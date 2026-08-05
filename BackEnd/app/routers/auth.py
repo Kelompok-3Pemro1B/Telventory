@@ -1,73 +1,98 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.core.supabase_client import get_supabase
-from app.models.user import RegisterRequest, PendingRegisterResponse, MeResponse, PublicUser
+from app.models.user import AccountRequestCreate, PendingRegisterResponse, MeResponse, PublicUser
 from app.core.deps import get_current_user
 from app.utils.activity import log_activity
-from app.utils.user_normalize import api_role_to_db, api_status_to_db, phone_to_db
+from app.services.email_service import notify_admins_new_request
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register", status_code=201, response_model=PendingRegisterResponse)
-async def register(body: RegisterRequest):
-    # Gunakan service_role=True untuk membuat user (admin privileges)
+@router.post("/request-account", status_code=201, response_model=PendingRegisterResponse)
+async def request_account(body: AccountRequestCreate):
+    """Pengganti /auth/register lama. TIDAK membuat akun Supabase Auth
+    sama sekali di sini — cuma mencatat pengajuan (nama, email,
+    departemen) ke tabel `account_requests`. Akun Auth beneran baru
+    dibuat admin lewat POST /account-requests/{id}/approve, dengan
+    password default (lihat routers/account_requests.py)."""
     supabase = get_supabase()
+    email = body.email.strip().lower()
 
-    # Validasi Input
-    if not all([body.fullName, body.email, body.department, body.employeeId, body.phone, body.password]):
+    if not all([body.fullName.strip(), email, body.department.strip()]):
         raise HTTPException(400, "All fields are required.")
 
-    # Cek apakah email sudah ada di public.users
-    existing_user = supabase.table("users").select("id").eq("email", body.email.strip().lower()).execute()
+    # Sudah jadi user aktif?
+    existing_user = supabase.table("users").select("id").eq("email", email).execute()
     if existing_user.data:
         raise HTTPException(409, "Email already registered.")
 
-    # Buat User di Supabase Auth
-    try:
-        auth_user = supabase.auth.admin.create_user({
-            "email": body.email.strip().lower(),
-            "password": body.password,
-            "email_confirm": True,  # Anggap terverifikasi karena approval-nya lewat admin
-            "user_metadata": {"full_name": body.fullName.strip()},
-        })
-    except Exception as e:
-        raise HTTPException(400, f"Failed to create auth user: {str(e)}")
+    # Sudah ada pengajuan yang masih pending untuk email ini?
+    existing_request = (
+        supabase.table("account_requests")
+        .select("id")
+        .eq("email", email)
+        .eq("status", "pending")
+        .execute()
+    )
+    if existing_request.data:
+        raise HTTPException(409, "There is already a pending request for this email.")
 
-    user_id = auth_user.user.id
-
-    # Semua pendaftaran baru SELALU berstatus "pending" dengan role "user".
-    # Tidak ada lagi kode rahasia untuk langsung jadi admin/superuser —
-    # kenaikan role hanya bisa dilakukan Superuser lewat PUT /users/{id}
-    # setelah akunnya disetujui (lihat app/routers/users.py).
-    try:
-        user_row = supabase.table("users").insert({
-            "auth_uid": user_id,  # UUID dari Supabase Auth, id bigint tetap auto-increment
-            "full_name": body.fullName.strip(),
-            "email": body.email.strip().lower(),
-            "employee_id": body.employeeId.strip(),
-            "department": body.department.strip(),
-            "phone": phone_to_db(body.phone),
-            "role": api_role_to_db("user"),
-            "status": api_status_to_db("pending"),
-        }).execute().data[0]
-    except Exception as e:
-        # Rollback: kalau insert ke public.users gagal, jangan tinggalkan
-        # akun Auth yatim piatu tanpa profil.
-        supabase.auth.admin.delete_user(user_id)
-        raise HTTPException(400, f"Failed to create user profile: {str(e)}")
+    row = (
+        supabase.table("account_requests")
+        .insert(
+            {
+                "full_name": body.fullName.strip(),
+                "email": email,
+                "department": body.department.strip(),
+                "status": "pending",
+            }
+        )
+        .execute()
+        .data[0]
+    )
 
     log_activity(
         type="Created",
-        title="Registration",
-        description=f"{user_row['full_name']} pending approval",
-        user_name=user_row["full_name"],
+        title="Account request",
+        description=f"{row['full_name']} requested an account",
+        user_name=row["full_name"],
     )
-    return PendingRegisterResponse(pending=True, message="Awaiting admin approval.")
+
+    # Notifikasi ke semua Admin/Superuser aktif (best-effort, tidak
+    # menggagalkan request kalau email gagal terkirim).
+    try:
+        admins = (
+            supabase.table("users")
+            .select("email")
+            .in_("role", ["Admin", "Superuser"])
+            .eq("status", 1)
+            .execute()
+        )
+        notify_admins_new_request(
+            admin_emails=[a["email"] for a in (admins.data or [])],
+            requester_name=row["full_name"],
+            requester_email=row["email"],
+            requester_department=row["department"],
+        )
+    except Exception:
+        pass
+
+    return PendingRegisterResponse(pending=True, message="Your account request has been submitted and is awaiting admin approval.")
 
 
 @router.get("/me", response_model=MeResponse)
 async def me(current_user: PublicUser = Depends(get_current_user)):
     return MeResponse(user=current_user)
+
+
+@router.post("/mark-password-changed")
+async def mark_password_changed(current_user: PublicUser = Depends(get_current_user)):
+    """Dipanggil frontend TEPAT SETELAH supabase.auth.updateUser({password})
+    sukses di popup 'Segera ganti password' — supaya popup itu tidak
+    muncul lagi di login-login berikutnya."""
+    supabase = get_supabase()
+    supabase.table("users").update({"must_change_password": False}).eq("id", current_user.id).execute()
+    return {"success": True}
 
 # Login, forgot-password, dan reset-password TIDAK ADA di sini.
 # Ketiganya ditangani langsung oleh Supabase Auth dari frontend:
