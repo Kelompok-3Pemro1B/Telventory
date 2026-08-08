@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../styles/admin.css";
 import "../styles/animations.css";
-import { Pencil, TriangleAlert, UserSquare2, Search, UserMinus, X, ShieldCheck } from "lucide-react";
+import { Pencil, TriangleAlert, UserSquare2, Search, UserMinus, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../services/apiClient";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
@@ -19,12 +19,10 @@ export default function UserAccessManagement() {
   const currentUser = loggedInUser || { name: "Guest", email: "", role: "user" };
 
   const [pendingRequests, setPendingRequests] = useState([]);
-  const [adminRequests, setAdminRequests] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [pendingActionId, setPendingActionId] = useState(null);
-  const [adminActionId, setAdminActionId] = useState(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUserId, setEditingUserId] = useState(null);
@@ -33,14 +31,11 @@ export default function UserAccessManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Admin & Superuser sama-sama boleh ubah role user<->admin lewat dropdown
-  // ini (opsi "Superuser" memang tidak pernah ditawarkan di sini, jadi aman).
-  // TAPI Admin tidak boleh mengubah role sesama Admin — dihitung ulang
-  // tiap kali target yang sedang diedit (editingUserRole) berubah.
-  const canChangeRole =
-    (currentUser.role === "admin" || currentUser.role === "superuser") &&
-    !(currentUser.role === "admin" && editingUserRole === "admin");
-
+  // Sistem cuma punya 2 role: "admin" & "user" — Admin boleh ubah role
+  // siapa saja (termasuk sesama Admin) lewat dropdown ini, KECUALI
+  // role dirinya sendiri (dicegah lewat cek editingUserId === currentUser.id
+  // di bawah, bukan di sini).
+  const canChangeRole = currentUser.role === "admin";
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -48,14 +43,12 @@ export default function UserAccessManagement() {
   async function loadAll() {
     setLoading(true);
     try {
-      const [{ users: approved }, { requests: pending }, { users: adminReqs }] = await Promise.all([
+      const [{ users: approved }, { requests: pending }] = await Promise.all([
         apiClient.get("/users"),
         apiClient.get("/account-requests"),
-        apiClient.get("/users/admin-requests"),
       ]);
       setUsers(approved);
       setPendingRequests(pending);
-      setAdminRequests(adminReqs);
     } catch (err) {
       setError(err.message || "Failed to load users.");
     } finally {
@@ -67,7 +60,7 @@ export default function UserAccessManagement() {
     loadAll();
   }, []);
 
-  const totalAdmin = users.filter((u) => u.role === "admin" || u.role === "superuser").length;
+  const totalAdmin = users.filter((u) => u.role === "admin").length;
   const pendingCount = pendingRequests.length;
   const totalRegistered = users.length + pendingRequests.length;
 
@@ -100,31 +93,6 @@ export default function UserAccessManagement() {
       alert(err.message || "Failed to decline this request.");
     } finally {
       setPendingActionId(null);
-    }
-  }
-
-  async function handleApproveAdmin(id) {
-    setAdminActionId(id);
-    try {
-      const { user: promotedUser } = await apiClient.post(`/users/${id}/approve-admin`);
-      setUsers((prev) => prev.map((u) => (u.id === promotedUser.id ? promotedUser : u)));
-      setAdminRequests((prev) => prev.filter((req) => req.id !== id));
-    } catch (err) {
-      alert(err.message || "Failed to approve this admin access request.");
-    } finally {
-      setAdminActionId(null);
-    }
-  }
-
-  async function handleDeclineAdmin(id) {
-    setAdminActionId(id);
-    try {
-      await apiClient.post(`/users/${id}/decline-admin`);
-      setAdminRequests((prev) => prev.filter((req) => req.id !== id));
-    } catch (err) {
-      alert(err.message || "Failed to decline this admin access request.");
-    } finally {
-      setAdminActionId(null);
     }
   }
 
@@ -181,9 +149,7 @@ export default function UserAccessManagement() {
         employeeId: form.employeeId,
         email: form.email,
       };
-      // Kirim `role` cuma kalau memang berubah DAN yang login boleh ubah
-      // role (Admin atau Superuser) — dropdown-nya sendiri cuma nawarin
-      // "user"/"admin", jadi Admin nggak akan pernah bisa kirim "superuser".
+      // Kirim `role` cuma kalau memang berubah DAN yang login adalah Admin.
       if (canChangeRole && form.role !== editingUserRole) {
         payload.role = form.role;
       }
@@ -199,30 +165,17 @@ export default function UserAccessManagement() {
   }
 
   function roleBadgeClass(role) {
-    if (role === "superuser") return "uam-status-badge--superuser";
     if (role === "admin") return "uam-status-badge--admin";
     return "uam-status-badge--guest";
   }
 
   function roleBadgeLabel(role) {
-    if (role === "superuser") return "SUPERUSER";
     if (role === "admin") return "ADMIN";
     return "USER";
   }
 
-  // Admin (bukan Superuser) sama sekali tidak boleh menyentuh akun
-  // Superuser — cocokkan dengan aturan di backend (users.py update_user /
-  // delete_user), jangan cuma mengandalkan pesan error 403 dari server.
-  function canEdit(targetUser) {
-    if (currentUser.role === "admin" && targetUser.role === "superuser") return false;
-    return true;
-  }
-
   function canRemove(targetUser) {
     if (targetUser.id === currentUser.id) return false;
-    if (targetUser.role === "superuser") return false;
-    if (currentUser.role === "admin" && targetUser.role === "superuser") return false;
-    if (currentUser.role === "admin" && targetUser.role === "admin") return false;
     return true;
   }
 
@@ -331,73 +284,6 @@ export default function UserAccessManagement() {
       </section>
 
       <section className="uam-panel stagger-item">
-        <h2 className="uam-panel-title">
-          <ShieldCheck size={20} />
-          Admin Access Requests
-        </h2>
-
-        <div className="uam-table-wrap">
-          <table className="uam-table">
-            <thead>
-              <tr>
-                <th className="uam-col-no">No</th>
-                <th>Name</th>
-                <th>Departement</th>
-                <th>Email</th>
-                <th>Employe ID</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="uam-empty-row">
-                    Loading...
-                  </td>
-                </tr>
-              ) : adminRequests.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="uam-empty-row">
-                    No pending admin access requests.
-                  </td>
-                </tr>
-              ) : (
-                adminRequests.map((req, idx) => (
-                  <tr key={req.id}>
-                    <td className="uam-col-no">{idx + 1}.</td>
-                    <td>{req.name}</td>
-                    <td>{req.department || "-"}</td>
-                    <td>{req.email}</td>
-                    <td>{req.employeeId || "-"}</td>
-                    <td>
-                      <div className="uam-action-buttons">
-                        <button
-                          type="button"
-                          className="uam-btn uam-btn--approve"
-                          onClick={() => handleApproveAdmin(req.id)}
-                          disabled={adminActionId === req.id}
-                        >
-                          APPROVE
-                        </button>
-                        <button
-                          type="button"
-                          className="uam-btn uam-btn--reject"
-                          onClick={() => handleDeclineAdmin(req.id)}
-                          disabled={adminActionId === req.id}
-                        >
-                          REJECT
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="uam-panel stagger-item">
         <div className="uam-panel-header-row">
           <h2 className="uam-panel-title">
             <UserSquare2 size={20} className="uam-icon uam-icon--user" />
@@ -450,43 +336,35 @@ export default function UserAccessManagement() {
                     <td>{user.email}</td>
                     <td>{user.employeeId || "-"}</td>
                     <td>
-                      {/* Badge sekarang pakai role ASLI dari backend (Supabase),
-                          bukan tebakan "admin dengan id terkecil" seperti sebelumnya. */}
                       <span className={`uam-status-badge ${roleBadgeClass(user.role)}`}>
                         {roleBadgeLabel(user.role)}
                       </span>
                     </td>
                     <td>
-                      {user.role === "superuser" ? (
-                        <span className="uam-action-none">—</span>
-                      ) : (
-                        <div className="uam-action-buttons">
-                          <button
-                            type="button"
-                            className="uam-icon-btn uam-icon-btn--edit"
-                            onClick={() => openEditModal(user)}
-                            aria-label={`Edit ${user.name}`}
-                            title={!canEdit(user) ? "Admins cannot modify a Superuser account" : undefined}
-                            disabled={!canEdit(user)}
-                          >
-                            <Pencil size={17} />
-                          </button>
-                          <button
-                            type="button"
-                            className="uam-icon-btn uam-icon-btn--remove"
-                            onClick={() => requestRemoveUser(user)}
-                            aria-label={
-                              !canRemove(user)
-                                ? "This account cannot be removed"
-                                : `Remove ${user.name}`
-                            }
-                            title={!canRemove(user) ? "This account cannot be removed" : undefined}
-                            disabled={!canRemove(user)}
-                          >
-                            <UserMinus size={18} />
-                          </button>
-                        </div>
-                      )}
+                      <div className="uam-action-buttons">
+                        <button
+                          type="button"
+                          className="uam-icon-btn uam-icon-btn--edit"
+                          onClick={() => openEditModal(user)}
+                          aria-label={`Edit ${user.name}`}
+                        >
+                          <Pencil size={17} />
+                        </button>
+                        <button
+                          type="button"
+                          className="uam-icon-btn uam-icon-btn--remove"
+                          onClick={() => requestRemoveUser(user)}
+                          aria-label={
+                            !canRemove(user)
+                              ? "This account cannot be removed"
+                              : `Remove ${user.name}`
+                          }
+                          title={!canRemove(user) ? "This account cannot be removed" : undefined}
+                          disabled={!canRemove(user)}
+                        >
+                          <UserMinus size={18} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -555,20 +433,13 @@ export default function UserAccessManagement() {
                   id="role"
                   value={form.role}
                   onChange={(e) => handleFormChange("role", e.target.value)}
-                  // Admin & Superuser boleh ubah role di sini (kecuali Admin
-                  // mengedit sesama Admin); tidak seorang pun boleh ubah
-                  // role akun dirinya sendiri.
+                  // Cuma Admin yang boleh ubah role di sini; tidak seorang
+                  // pun boleh ubah role akun dirinya sendiri.
                   disabled={!canChangeRole || editingUserId === currentUser.id}
                 >
                   <option value="user">User (Read-only)</option>
                   <option value="admin">Admin (Full Access)</option>
                 </select>
-                {!canChangeRole && currentUser.role === "admin" && editingUserRole === "admin" && (
-                  <span className="field-hint">Only a Superuser can change another Admin's role.</span>
-                )}
-                {!canChangeRole && currentUser.role !== "admin" && (
-                  <span className="field-hint">Only an Admin or Superuser can change roles.</span>
-                )}
                 {canChangeRole && editingUserId === currentUser.id && (
                   <span className="field-hint">You cannot change your own role.</span>
                 )}

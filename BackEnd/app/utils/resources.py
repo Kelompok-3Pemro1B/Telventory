@@ -17,7 +17,6 @@ RESOURCES: set[str] = {
     "ssdAssets",
     "hddAssets",
     "flashdiskAssets",
-    "healthReports",
     "keyboardAssets",
     "comboAssets",
     "webcamAssets",
@@ -47,7 +46,6 @@ RESOURCE_LABELS: dict[str, str] = {
     "ssdAssets": "SSD",
     "hddAssets": "HDD",
     "flashdiskAssets": "Flashdisk",
-    "healthReports": "Storage Health Report",
     "ramAssets": "RAM",
     "batteryAssets": "Battery NB",
     "keyboardAssets": "Keyboard",
@@ -72,7 +70,7 @@ RESOURCE_LABELS: dict[str, str] = {
 # Pengelompokan kategori -> daftar resource, port dari
 # src/constants/resourceCategories.js (dipakai dashboard & laporan).
 CATEGORY_MAP: dict[str, list[str]] = {
-    "Storage Management": ["ssdAssets", "hddAssets", "flashdiskAssets", "healthReports"],
+    "Storage Management": ["ssdAssets", "hddAssets", "flashdiskAssets"],
     "Hardware & Components": ["ramAssets", "batteryAssets"],
     "Peripherals & Accessories": [
         "keyboardAssets",
@@ -103,7 +101,7 @@ LOW_STOCK_THRESHOLD = 5
 # typo yang memang ada di datanya ("Dogle Wi-Fi" bukan "Dongle Wi-Fi",
 # "Network Part" bukan "Network Port", "Fortiswitch" huruf kecil, dst).
 # Backend SELALU menulis nilai persis ini setiap kali membuat baris baru
-# (create/bulk-import/bulk-restock), jadi form di frontend boleh kirim
+# (create/bulk-restock), jadi form di frontend boleh kirim
 # apa saja di field category/subCategory — akan ditimpa otomatis oleh
 # nilai yang benar di sini, supaya data baru selalu konsisten dengan
 # data lama.
@@ -115,11 +113,9 @@ LOW_STOCK_THRESHOLD = 5
 #
 # Field opsional per resource:
 #   - "sub_sub"        : hanya baris dengan sub_sub PERSIS ini yang masuk
-#                         resource ini (dipakai healthReports, supaya
-#                         terpisah dari hddAssets biasa).
+#                         resource ini.
 #   - "exclude_sub_sub" : baris dengan sub_sub PERSIS nilai ini DIKELUARKAN
-#                         dari resource ini (dipakai hddAssets, supaya
-#                         entri "Health" tidak ikut nyampur).
+#                         dari resource ini.
 #   - Kalau keduanya tidak diisi, sub_sub bebas apa saja / tidak
 #     dipakai untuk filter (mis. networkPortAssets: sub_sub-nya boleh
 #     "Access Point"/"Converter"/"Switch"/apa pun, tetap 1 resource yang
@@ -131,16 +127,12 @@ RESOURCE_TABLE_MAP: dict[str, dict[str, str]] = {
     "ramAssets": {"category": "Hardware & Components", "sub_category": "RAM"},
     "batteryAssets": {"category": "Hardware & Components", "sub_category": "Battery NB"},
     "ssdAssets": {"category": "Storage Management", "sub_category": "SSD"},
-    # hddAssets = baris HDD BIASA (sub_sub kosong). Entri "Health Report"
-    # (sub_sub = "Health") sengaja DIKELUARKAN dari sini, masuk ke
-    # healthReports di bawah — lihat catatan bagian 11 README.
-    "hddAssets": {"category": "Storage Management", "sub_category": "HDD", "exclude_sub_sub": "Health"},
+    # Fitur "HDD Health" (laporan kondisi HDD terpisah) sudah dihapus —
+    # hddAssets sekarang menampung SEMUA baris HDD apa adanya, termasuk
+    # baris lama yang dulu ditandai sub_sub="Health" (tidak lagi
+    # disaring keluar).
+    "hddAssets": {"category": "Storage Management", "sub_category": "HDD"},
     "flashdiskAssets": {"category": "Storage Management", "sub_category": "Flashdisk"},
-    # ASUMSI (belum ada data contoh di Supabase saat ini): entri Health
-    # Report disimpan sebagai sub_category "HDD" yang SAMA dengan HDD
-    # biasa, dibedakan lewat sub_sub = "Health". Kalau ternyata nilai
-    # yang kamu mau bukan "Health", tinggal ganti di baris ini saja.
-    "healthReports": {"category": "Storage Management", "sub_category": "HDD", "sub_sub": "Health"},
     "keyboardAssets": {"category": "Peripherals & Accessories", "sub_category": "Keyboard"},
     "comboAssets": {"category": "Peripherals & Accessories", "sub_category": "Combo"},
     "webcamAssets": {"category": "Peripherals & Accessories", "sub_category": "Webcam"},

@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -247,10 +248,13 @@ export default function ListPC() {
 
           <section className="section stagger-item">
             <div className="table-header">
-              <h2 className="section-title">
-                <Database size={22} />
-                Master Table Data
-              </h2>
+              <MasterTableSectionHeader
+                icon={Database}
+                title="Master Table Data"
+                titleClassName="section-title"
+                category="List PC & Workstation"
+                subCategory="PC"
+              />
             </div>
             <table className="asset-table">
               <thead>

@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -186,10 +187,13 @@ export default function StorageFlashdisk() {
           </div>
 
           <section className="fd-section stagger-item">
-            <h2 className="fd-section-title">
-              <Usb size={22} />
-              Master Table Data Flashdisk
-            </h2>
+            <MasterTableSectionHeader
+              icon={Usb}
+              title="Master Table Data Flashdisk"
+              titleClassName="fd-section-title"
+              category="Storage Management"
+              subCategory="Flashdisk"
+            />
             <div className="fd-table-wrapper">
               <table className="fd-table">
                 <thead>

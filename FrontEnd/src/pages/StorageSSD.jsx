@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -223,10 +224,13 @@ export default function StorageSSD() {
           </div>
 
           <section className="ssd-section stagger-item">
-            <h2 className="ssd-section-title">
-              <Database size={22} />
-              Master Table Data SSD
-            </h2>
+            <MasterTableSectionHeader
+              icon={Database}
+              title="Master Table Data SSD"
+              titleClassName="ssd-section-title"
+              category="Storage Management"
+              subCategory="SSD"
+            />
             <div className="ssd-table-wrapper">
               <table className="ssd-table">
                 <thead>

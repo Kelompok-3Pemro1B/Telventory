@@ -5,7 +5,6 @@ from app.core.deps import require_admin
 from app.core.supabase_client import get_supabase
 from app.models.user import PublicUser
 from app.services.email_service import send_account_created_email
-from app.utils.activity import log_activity
 from app.utils.user_normalize import row_to_public_account_request, row_to_public_user
 
 router = APIRouter(prefix="/account-requests", tags=["account-requests"])
@@ -90,21 +89,19 @@ async def approve_account_request(request_id: int, requester: PublicUser = Depen
 
     supabase.table("account_requests").update({"status": "approved"}).eq("id", request_id).execute()
 
-    log_activity(
-        type="Created",
-        title="Account request approved",
-        description=f"{requester.name} approved {req['full_name']}'s account request",
-        user_name=requester.name,
-    )
+    # Aktivitas approve akun SENGAJA tidak dicatat ke tabel `activities`
+    # (Recent Activity di Dashboard cuma untuk kegiatan aset).
 
     try:
-        send_account_created_email(
+        sent = send_account_created_email(
             to_email=req["email"],
             full_name=req["full_name"],
             password=settings.default_user_password,
         )
-    except Exception:
-        pass
+        if not sent:
+            print(f"[account_requests.approve] Email password untuk {req['email']} TIDAK terkirim — cek log [email_service] di atas.")
+    except Exception as e:
+        print(f"[account_requests.approve] Error saat kirim email ke {req['email']}: {e}")
 
     return {"user": row_to_public_user(user_row)}
 
@@ -124,11 +121,4 @@ async def decline_account_request(request_id: int, requester: PublicUser = Depen
         raise HTTPException(404, "Account request not found.")
 
     supabase.table("account_requests").update({"status": "declined"}).eq("id", request_id).execute()
-
-    log_activity(
-        type="Deleted",
-        title="Account request declined",
-        description=f"{requester.name} declined {existing.data[0]['full_name']}'s account request",
-        user_name=requester.name,
-    )
     return {"success": True}

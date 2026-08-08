@@ -10,12 +10,12 @@ class Settings(BaseSettings):
     supabase_service_role_key: str
     database_url: str | None = None
 
-    # Bootstrap superuser pertama (lihat catatan migrasi di atas)
+    # Bootstrap admin pertama: email ini otomatis dianggap role "admin"
     superadmin_email: str | None = None
 
     # Email transaksional (Resend) — dipakai untuk:
     #   - kirim password default ke user saat admin menyetujui pengajuan akun
-    #   - kirim notifikasi ke semua Admin/Superuser saat ada pengajuan baru
+    #   - kirim notifikasi ke semua Admin saat ada pengajuan baru
     # Daftar gratis di https://resend.com, ambil API key-nya.
     # Kalau resend_api_key kosong, email tidak dikirim (endpoint tetap
     # jalan normal, cuma dicatat lewat print/log) — supaya development

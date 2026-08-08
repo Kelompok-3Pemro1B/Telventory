@@ -10,7 +10,6 @@ import Storage from "./pages/Storage";
 import StorageSSD from "./pages/StorageSSD";
 import StorageHDD from "./pages/StorageHDD";
 import StorageFlashdisk from "./pages/StorageFlashdisk";
-import StorageHealth from "./pages/StorageHealth";
 import Hardware from "./pages/Hardware";
 import HardwareRAM from "./pages/HardwareRAM";
 import HardwareBattery from "./pages/HardwareBattery";
@@ -36,6 +35,8 @@ import DeviceOfficeOutputUPS from "./pages/DeviceOfficeOutputUPS";
 import TelAI from "./pages/TelAI";
 import UpdatePassword from "./pages/UpdatePassword";
 import Admin from "./pages/Admin";
+import AssetMutations from "./pages/AssetMutations";
+import Requests from "./pages/Requests";
 import MainLayout from "./layouts/MainLayout";
 import "./styles/global.css";
 
@@ -79,10 +80,6 @@ export default function App() {
           <Route
             path="/storage/hdd/units"
             element={<StorageHDD />}
-          />
-          <Route
-            path="/storage/hdd/health"
-            element={<StorageHealth />}
           />
           <Route
             path="/storage/flashdisk"
@@ -179,6 +176,14 @@ export default function App() {
           <Route
             path="/telai"
             element={<TelAI />}
+          />
+          <Route
+            path="/mutations"
+            element={<AssetMutations />}
+          />
+          <Route
+            path="/requests"
+            element={<Requests />}
           />
           <Route
             path="/admin"

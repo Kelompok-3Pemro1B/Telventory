@@ -134,17 +134,6 @@ export function createCrudService(category, subCategory, options = {}) {
     },
 
     /**
-     * Bulk import dari CSV (preview & validasi dilakukan di UI sebelum
-     * dipanggil). Backend melakukan bulk insert dalam satu transaksi
-     * ke master_assets.
-     */
-    async bulkImport(items) {
-      return apiClient.post(`${base}/bulk-import`, {
-        items: items.map((item) => withCategory(item)),
-      });
-    },
-
-    /**
      * Bulk restock dari CSV: menambah unit stok baru berdasarkan qty per baris.
      */
     async bulkRestock(items) {

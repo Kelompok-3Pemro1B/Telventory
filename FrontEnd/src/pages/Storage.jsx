@@ -79,9 +79,6 @@ export default function Storage() {
       info2: `In Use: ${counts.hdd - inStoreCount(counts.hdd, percents.hdd)} Units`,
       color: "yellow",
       button: "Manage Storage",
-      // "HDD/ NAS" adalah tingkat sub_category — di dalamnya masih ada
-      // 2 turunan (sub_sub): unit fisik & HDD Health. Jadi arahnya ke
-      // halaman hub dulu, bukan langsung ke daftar unit.
       path: "/storage/hdd",
       icon: HardDrive,
     },

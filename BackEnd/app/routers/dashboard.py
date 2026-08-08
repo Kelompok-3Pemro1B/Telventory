@@ -76,20 +76,15 @@ async def dashboard_summary(user: PublicUser = Depends(get_current_user)):
     # dengan ambang batas (default <= 5 unit) -- TERMASUK stok yang
     # PERSIS 0, karena itu justru kondisi paling kritis.
     #
-    # "healthReports" sengaja DIKELUARKAN dari pengecekan ini: itu
-    # laporan kondisi HDD (sub_sub="Health"), bukan barang fisik yang
-    # bisa di-restock, jadi tidak relevan sebagai "low stock".
-    #
     # category/sub_category disertakan langsung (bukan cuma "resource")
     # karena dipakai frontend (dashboardService.restockItem) buat tau
     # baris ini harus di-restock ke kategori/sub-kategori mana di
     # master_assets.
-    NON_STOCK_RESOURCES = {"healthReports"}
     all_tracked_resources = {
         r
         for resources in CATEGORY_MAP.values()
         for r in resources
-        if r != "pcAssets" and r not in NON_STOCK_RESOURCES
+        if r != "pcAssets"
     }
     low_stock = []
     for resource in all_tracked_resources:

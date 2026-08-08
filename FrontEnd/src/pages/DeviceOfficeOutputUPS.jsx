@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -199,10 +200,13 @@ export default function DeviceOfficeOutputUPS() {
           </div>
 
           <section className="ups-section stagger-item">
-            <h2 className="ups-section-title">
-              <BatteryCharging size={22} />
-              Master Tabel Data Uninterruptible Power Supply (UPS)
-            </h2>
+            <MasterTableSectionHeader
+              icon={BatteryCharging}
+              title="Master Tabel Data Uninterruptible Power Supply (UPS)"
+              titleClassName="ups-section-title"
+              category="Devices & Office Output"
+              subCategory="UPS"
+            />
 
             <div className="ups-table-wrapper">
               <table className="ups-table">

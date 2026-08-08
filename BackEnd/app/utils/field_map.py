@@ -69,10 +69,6 @@ RESOURCE_FIELD_ALIASES: dict[str, dict[str, str]] = {
     # HardwareRAM.jsx memakai field `entityPc` (bukan `pcName`) untuk
     # kolom pc_name -> "modul RAM ini terpasang di PC yang mana".
     "ramAssets": {"entityPc": "pc_name"},
-    # StorageHealth.jsx memakai field `deviceId` (bukan `entityId`) untuk
-    # kolom entity_id -> "device/aset apa yang sedang dicek kesehatannya".
-    # (healthReports tidak punya field entityId sendiri di frontend-nya.)
-    "healthReports": {"deviceId": "entity_id"},
 }
 
 

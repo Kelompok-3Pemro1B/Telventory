@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -196,10 +197,13 @@ export default function DeviceOfficeOutputTablet() {
           </div>
 
           <section className="tablet-section stagger-item">
-            <h2 className="tablet-section-title">
-              <TabletIcon size={22} />
-              Master Tabel Data Tablet
-            </h2>
+            <MasterTableSectionHeader
+              icon={TabletIcon}
+              title="Master Tabel Data Tablet"
+              titleClassName="tablet-section-title"
+              category="Devices & Office Output"
+              subCategory="Tablet"
+            />
 
             <div className="tablet-table-wrapper">
               <table className="tablet-table">

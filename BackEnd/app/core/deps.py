@@ -38,7 +38,7 @@ async def get_current_user(
         supabase.table("users")
         .select(
             "id, auth_uid, full_name, email, employee_id, department, phone, role, status, "
-            "admin_request_status, must_change_password"
+            "must_change_password"
         )
         .eq("auth_uid", user_id)
         .limit(1)
@@ -51,28 +51,16 @@ async def get_current_user(
     user_data = res.data[0]
 
     if is_bootstrap_superadmin(user_email):
-        user_data["role"] = "superuser"
+        user_data["role"] = "admin"
 
     return row_to_public_user(user_data)
 
 
 async def require_admin(user: PublicUser = Depends(get_current_user)) -> PublicUser:
-    """Akses Admin ATAU Superuser (Superuser otomatis punya semua hak Admin)."""
-    if user.role in ("admin", "superuser"):
+    if user.role == "admin":
         return user
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
         detail="Forbidden. Admin access required.",
-    )
-
-
-async def require_superuser(user: PublicUser = Depends(get_current_user)) -> PublicUser:
-    """Akses khusus Superuser."""
-    if user.role == "superuser":
-        return user
-
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="Forbidden. Superuser access required.",
     )

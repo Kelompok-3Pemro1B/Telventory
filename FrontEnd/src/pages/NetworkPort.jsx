@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -198,10 +199,13 @@ export default function NetworkPort() {
           </div>
 
           <section className="pt-section stagger-item">
-            <h2 className="pt-section-title">
-              <Network size={22} />
-              Master Tabel Data Port
-            </h2>
+            <MasterTableSectionHeader
+              icon={Network}
+              title="Master Tabel Data Port"
+              titleClassName="pt-section-title"
+              category="Network Infrastructure"
+              subCategory="Network Part"
+            />
 
             <div className="pt-table-wrapper">
               <table className="pt-table">

@@ -32,3 +32,16 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL
 --   ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 --   -- atau, kalau memang mau bersih-bersih:
 --   ALTER TABLE users DROP COLUMN IF EXISTS password_hash;
+
+-- 3) Sistem sekarang HANYA punya 2 level akses: "Admin" dan "Staff"
+--    (ditampilkan di frontend sebagai "admin"/"user") — role
+--    "Superuser" dan fitur "Request Admin Access" sudah dihapus dari
+--    aplikasi. Baris lama yang rolenya masih "Superuser" perlu
+--    disamakan jadi "Admin" di sini, supaya akun itu TIDAK terkunci
+--    keluar dari Admin Portal begitu kode baru dipasang.
+UPDATE users SET role = 'Admin' WHERE role ILIKE 'superuser';
+
+-- Kolom `admin_request_status` (kalau ada, dari fitur Request Admin
+-- Access yang lama) sudah tidak dipakai kode manapun lagi. Aman
+-- dihapus, atau biarkan saja (tidak mengganggu apa-apa).
+-- ALTER TABLE users DROP COLUMN IF EXISTS admin_request_status;

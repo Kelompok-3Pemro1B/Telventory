@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -193,10 +194,13 @@ export default function PeripheralsWebcam() {
           </div>
 
           <section className="webcam-section stagger-item">
-            <h2 className="webcam-section-title">
-              <Camera size={22} />
-              Master Tabel Data Webcam
-            </h2>
+            <MasterTableSectionHeader
+              icon={Camera}
+              title="Master Tabel Data Webcam"
+              titleClassName="webcam-section-title"
+              category="Peripherals & Accessories"
+              subCategory="Webcam"
+            />
 
             <div className="webcam-table-wrapper">
               <table className="webcam-table">

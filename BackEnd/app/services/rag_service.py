@@ -109,7 +109,7 @@ def get_suggestions() -> list[str]:
 
 def rebuild_index_safe(batch_size: int = 25) -> None:
     """Dipanggil dari app/routers/assets.py setelah create/update/delete/
-    bulk-import/bulk-restock. TIDAK menerima parameter baris spesifik (API
+    bulk-restock. TIDAK menerima parameter baris spesifik (API
     lama), jadi sebagai gantinya: embed batch kecil baris master_assets
     yang masih belum punya embedding sama sekali (termasuk baris yang baru
     saja dibuat/diubah). Best-effort — tidak pernah melempar exception,

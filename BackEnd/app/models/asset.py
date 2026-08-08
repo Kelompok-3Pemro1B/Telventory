@@ -18,10 +18,6 @@ class BulkItem(BaseModel):
     qty: Optional[int] = 1
 
 
-class BulkImportRequest(BaseModel):
-    items: list[dict[str, Any]] = Field(default_factory=list)
-
-
 class BulkRestockRequest(BaseModel):
     items: list[dict[str, Any]] = Field(default_factory=list)
 

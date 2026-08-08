@@ -4,8 +4,8 @@ utils/user_normalize.py
 Tabel `users` ASLI di Supabase kamu memakai konvensi yang beda dari
 yang API-nya expose ke frontend:
 
-  - `role`   di DB   : teks "Superuser" / "Admin" / "Staff" (bebas huruf besar-kecil)
-             di API   : "superuser" / "admin" / "user"       <- frontend baca ini
+  - `role`   di DB   : teks "Admin" / "Staff" (bebas huruf besar-kecil)
+             di API   : "admin" / "user"       <- frontend baca ini
   - `status` di DB   : angka 1 (approved/aktif) / 0 (pending)
              di API   : "approved" / "pending"      <- frontend baca ini
   - `phone`  di DB   : angka (kolom INTEGER/BIGINT!)
@@ -14,16 +14,9 @@ yang API-nya expose ke frontend:
 Semua konversi 2 arah ada di sini, satu tempat, supaya
 deps.py / auth.py / users.py tidak masing-masing menebak sendiri.
 
-Level akses (3 tingkat):
-  - superuser : CRUD penuh + satu-satunya yang boleh menghapus/mengubah
-                akun Admin atau Superuser lain.
-  - admin     : CRUD penuh ke data aset, TAPI tidak boleh menghapus atau
-                mengubah akun Superuser.
-  - user      : read-only (tidak bisa create/update/delete apa pun).
-
-Nilai teks "Superuser"/"Admin"/"Staff" di DB bisa diubah bebas lewat
-ADMIN_REGISTRATION_CODE / SUPERUSER_REGISTRATION_CODE di .env — kalau
-mau ganti nilai literalnya, cukup edit `api_role_to_db()` di bawah.
+Level akses (2 tingkat saja — tidak ada lagi "superuser"):
+  - admin : CRUD penuh ke data aset & manajemen akun user lain.
+  - user  : read-only (tidak bisa create/update/delete apa pun).
 
 CATATAN PENTING soal `phone`: karena kolomnya di database bertipe
 angka, nomor yang diawali "0" (umum di Indonesia, mis. "0852...")
@@ -46,8 +39,6 @@ from app.models.user import PublicUser
 
 def _normalize_role(role_raw: str) -> str:
     value = role_raw.strip().lower()
-    if value == "superuser":
-        return "superuser"
     if value == "admin":
         return "admin"
     return "user"
@@ -72,13 +63,6 @@ def row_to_public_user(row: dict[str, Any]) -> PublicUser:
     phone_raw = row.get("phone")
     phone = None if phone_raw in (None, "") else str(phone_raw)
 
-    admin_request_raw = row.get("admin_request_status")
-    admin_request_status = (
-        admin_request_raw.strip().lower()
-        if isinstance(admin_request_raw, str) and admin_request_raw.strip().lower() in ("pending", "approved", "declined")
-        else None
-    )
-
     return PublicUser(
         id=row["id"],
         name=row["full_name"],
@@ -88,7 +72,6 @@ def row_to_public_user(row: dict[str, Any]) -> PublicUser:
         phone=phone,
         role=role,
         status=status,
-        adminRequestStatus=admin_request_status,
         mustChangePassword=bool(row.get("must_change_password") or False),
     )
 
@@ -108,10 +91,8 @@ def row_to_public_account_request(row: dict[str, Any]) -> "PublicAccountRequest"
 
 
 def api_role_to_db(role: Optional[str]) -> str:
-    """"superuser"/"admin"/"user" (API) -> nilai asli di kolom DB."""
+    """"admin"/"user" (API) -> nilai asli di kolom DB."""
     value = (role or "").strip().lower()
-    if value == "superuser":
-        return "Superuser"
     if value == "admin":
         return "Admin"
     return "Staff"
@@ -129,15 +110,3 @@ def phone_to_db(phone: Optional[str]):
         return None
     digits = "".join(ch for ch in str(phone) if ch.isdigit())
     return int(digits) if digits else None
-
-
-def superuser_exists(supabase, exclude_id: Optional[int] = None) -> bool:
-    """True kalau SUDAH ADA akun Superuser di sistem (selain `exclude_id`
-    kalau diisi). Dipakai untuk membatasi sistem cuma boleh punya SATU
-    Superuser — dicek di auth.py (saat register) dan users.py (saat
-    admin/superuser mengubah role seseorang jadi Superuser)."""
-    res = supabase.table("users").select("id").ilike("role", "Superuser").execute()
-    ids = [row["id"] for row in (res.data or [])]
-    if exclude_id is not None:
-        ids = [i for i in ids if i != exclude_id]
-    return len(ids) > 0

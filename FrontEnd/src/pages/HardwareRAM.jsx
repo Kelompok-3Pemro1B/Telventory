@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -217,10 +218,13 @@ export default function HardwareRAM() {
           </div>
 
           <section className="ram-section stagger-item">
-            <h2 className="ram-section-title">
-              <MemoryStick size={22} />
-              Master Tabel Data RAM
-            </h2>
+            <MasterTableSectionHeader
+              icon={MemoryStick}
+              title="Master Tabel Data RAM"
+              titleClassName="ram-section-title"
+              category="Hardware & Components"
+              subCategory="RAM"
+            />
 
             <div className="ram-table-wrapper">
               <table className="ram-table">

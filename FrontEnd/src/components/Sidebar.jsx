@@ -12,6 +12,8 @@ import {
   UserCog,
   LogOut,
   BrainCircuit,
+  ArrowLeftRight,
+  ClipboardList,
 } from "lucide-react";
 
 const navItems = [
@@ -31,9 +33,20 @@ const navItems = [
     icon: BrainCircuit,
   },
   {
+    label: "Asset Mutations",
+    path: "/mutations",
+    icon: ArrowLeftRight,
+  },
+  {
+    label: "Requests",
+    path: "/requests",
+    icon: ClipboardList,
+  },
+  {
     label: "Admin",
     path: "/admin",
     icon: UserCog,
+    adminOnly: true,
   },
 ];
 
@@ -182,13 +195,6 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
                 className="submenu-item"
               >
                 Flashdisk (FD)
-              </NavLink>
-
-              <NavLink
-                to="/storage/hdd/health"
-                className="submenu-item"
-              >
-                HDD Health PM
               </NavLink>
             </div>
           )}
@@ -385,7 +391,7 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
           )}
         </div>
 
-        {navItems.slice(2).filter((item) => item.label !== "Admin" || isAdmin).map((item) => {
+        {navItems.slice(2).filter((item) => !item.adminOnly || isAdmin).map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

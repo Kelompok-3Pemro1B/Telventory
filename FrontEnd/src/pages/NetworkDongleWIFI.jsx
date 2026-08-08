@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -222,10 +223,13 @@ export default function NetworkDongleWiFi() {
           </div>
 
           <section className="ndw-section stagger-item">
-            <h2 className="ndw-section-title">
-              <Wifi size={22} />
-              Master Tabel Data Dongle Wi-Fi
-            </h2>
+            <MasterTableSectionHeader
+              icon={Wifi}
+              title="Master Tabel Data Dongle Wi-Fi"
+              titleClassName="ndw-section-title"
+              category="Network Infrastructure"
+              subCategory="Dogle Wi-Fi"
+            />
 
             <div className="ndw-table-wrapper">
               <table className="ndw-table">

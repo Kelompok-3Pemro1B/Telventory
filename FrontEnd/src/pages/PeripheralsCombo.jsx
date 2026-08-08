@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -209,10 +210,13 @@ export default function PeripheralsCombo() {
           </div>
 
           <section className="combo-section stagger-item">
-            <h2 className="combo-section-title">
-              <Layers size={22} />
-              Master Tabel Data Combo
-            </h2>
+            <MasterTableSectionHeader
+              icon={Layers}
+              title="Master Tabel Data Combo"
+              titleClassName="combo-section-title"
+              category="Peripherals & Accessories"
+              subCategory="Combo"
+            />
 
             <div className="combo-table-wrapper">
               <table className="combo-table">

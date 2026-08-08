@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -198,10 +199,13 @@ export default function DeviceOfficeOutputPrinter() {
           </div>
 
           <section className="printer-section stagger-item">
-            <h2 className="printer-section-title">
-              <PrinterIcon size={22} />
-              Master Tabel Data Printer
-            </h2>
+            <MasterTableSectionHeader
+              icon={PrinterIcon}
+              title="Master Tabel Data Printer"
+              titleClassName="printer-section-title"
+              category="Devices & Office Output"
+              subCategory="Printer"
+            />
 
             <div className="printer-table-wrapper">
               <table className="printer-table">

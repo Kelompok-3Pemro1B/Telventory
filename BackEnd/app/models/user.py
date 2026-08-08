@@ -27,7 +27,7 @@ class UpdateUserRequest(BaseModel):
     department: Optional[str] = None
     employeeId: Optional[str] = None
     phone: Optional[str] = None
-    role: Optional[Literal["superuser", "admin", "user"]] = None
+    role: Optional[Literal["admin", "user"]] = None
     password: Optional[str] = None
 
 
@@ -38,9 +38,8 @@ class PublicUser(BaseModel):
     employeeId: Optional[str] = None
     department: Optional[str] = None
     phone: Optional[str] = None
-    role: Literal["superuser", "admin", "user"]
+    role: Literal["admin", "user"]
     status: Literal["pending", "approved"] = "approved"
-    adminRequestStatus: Optional[Literal["pending", "approved", "declined"]] = None
     mustChangePassword: bool = False
 
 

@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -194,10 +195,13 @@ export default function PeripheralsMultiportUSB() {
           </div>
 
           <section className="usb-section stagger-item">
-            <h2 className="usb-section-title">
-              <Usb size={22} />
-              Master Tabel Data Multiport USB
-            </h2>
+            <MasterTableSectionHeader
+              icon={Usb}
+              title="Master Tabel Data Multiport USB"
+              titleClassName="usb-section-title"
+              category="Peripherals & Accessories"
+              subCategory="Multiport USB"
+            />
 
             <div className="usb-table-wrapper">
               <table className="usb-table">

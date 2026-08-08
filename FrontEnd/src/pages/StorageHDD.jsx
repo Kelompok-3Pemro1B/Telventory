@@ -1,6 +1,5 @@
-import { HardDrive, Plus, Eye, Pencil, Trash2, ImagePlus, HeartPulse } from "lucide-react";
+import { HardDrive, Plus, Eye, Pencil, Trash2, ImagePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import "../styles/hdd.css";
 import "../styles/dashboard.css";
 import "../styles/animations.css"; 
@@ -10,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -41,7 +41,6 @@ function statusBadge(action) {
 }
 
 export default function StorageHDD() {
-  const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -190,18 +189,13 @@ export default function StorageHDD() {
 
           <section className="hdd-section stagger-item">
             <div className="hdd-section-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-              <h2 className="hdd-section-title">
-                <HardDrive size={22} />
-                Master Table Data HDD/ NAS
-              </h2>
-              <button
-                type="button"
-                className="btn-add-dashboard"
-                onClick={() => navigate("/storage/hdd/health")}
-              >
-                <HeartPulse size={18} />
-                HDD Health
-              </button>
+              <MasterTableSectionHeader
+                icon={HardDrive}
+                title="Master Table Data HDD/ NAS"
+                titleClassName="hdd-section-title"
+                category="Storage Management"
+                subCategory="HDD"
+              />
             </div>
             <div className="hdd-table-wrapper">
               <table className="hdd-table">

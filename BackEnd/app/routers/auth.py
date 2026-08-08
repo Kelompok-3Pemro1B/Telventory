@@ -2,7 +2,6 @@ from fastapi import APIRouter, HTTPException, Depends
 from app.core.supabase_client import get_supabase
 from app.models.user import AccountRequestCreate, PendingRegisterResponse, MeResponse, PublicUser
 from app.core.deps import get_current_user
-from app.utils.activity import log_activity
 from app.services.email_service import notify_admins_new_request
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -51,31 +50,33 @@ async def request_account(body: AccountRequestCreate):
         .data[0]
     )
 
-    log_activity(
-        type="Created",
-        title="Account request",
-        description=f"{row['full_name']} requested an account",
-        user_name=row["full_name"],
-    )
+    # Aktivitas pengajuan akun SENGAJA tidak dicatat ke tabel `activities`
+    # — Recent Activity di Dashboard sekarang cuma menampilkan kegiatan
+    # terkait aset, bukan kegiatan administrasi akun.
 
-    # Notifikasi ke semua Admin/Superuser aktif (best-effort, tidak
-    # menggagalkan request kalau email gagal terkirim).
+    # Notifikasi ke semua Admin aktif (best-effort, tidak
+    # menggagalkan request kalau email gagal terkirim). Pakai ilike
+    # (case-insensitive) karena nilai role di DB bisa "Admin"/"admin"/
+    # "ADMIN" tergantung siapa yang input — .eq() case-sensitive bisa
+    # bikin 0 hasil ketemu padahal ada admin aktif.
     try:
         admins = (
             supabase.table("users")
             .select("email")
-            .in_("role", ["Admin", "Superuser"])
+            .ilike("role", "admin")
             .eq("status", 1)
             .execute()
         )
-        notify_admins_new_request(
+        sent = notify_admins_new_request(
             admin_emails=[a["email"] for a in (admins.data or [])],
             requester_name=row["full_name"],
             requester_email=row["email"],
             requester_department=row["department"],
         )
-    except Exception:
-        pass
+        if not sent:
+            print(f"[auth.request_account] Notifikasi admin untuk pengajuan #{row['id']} TIDAK terkirim — cek log [email_service] di atas.")
+    except Exception as e:
+        print(f"[auth.request_account] Error saat notifikasi admin: {e}")
 
     return PendingRegisterResponse(pending=True, message="Your account request has been submitted and is awaiting admin approval.")
 

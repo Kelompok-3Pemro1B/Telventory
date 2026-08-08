@@ -68,8 +68,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isAuthenticated: Boolean(user),
-    isAdmin: user?.role === "admin" || user?.role === "superuser",
-    isSuperuser: user?.role === "superuser",
+    isAdmin: user?.role === "admin",
     isReady,
     logout,
     updateProfile,

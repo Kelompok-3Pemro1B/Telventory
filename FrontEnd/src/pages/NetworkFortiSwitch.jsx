@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -195,10 +196,13 @@ export default function NetworkFortiSwitch() {
           </div>
 
           <section className="fts-section stagger-item">
-            <h2 className="fts-section-title">
-              <Router size={22} />
-              Master Tabel Data FortiSwitch
-            </h2>
+            <MasterTableSectionHeader
+              icon={Router}
+              title="Master Tabel Data FortiSwitch"
+              titleClassName="fts-section-title"
+              category="Network Infrastructure"
+              subCategory="Fortiswitch"
+            />
 
             <div className="fts-table-wrapper">
               <table className="fts-table">

@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -193,10 +194,13 @@ export default function PeripheralsHDMIPort() {
           </div>
 
           <section className="hdmi-section stagger-item">
-            <h2 className="hdmi-section-title">
-              <Plug size={22} />
-              Master Tabel Data High-Definition Multimedia Interface (HDMI) Port
-            </h2>
+            <MasterTableSectionHeader
+              icon={Plug}
+              title="Master Tabel Data High-Definition Multimedia Interface (HDMI) Port"
+              titleClassName="hdmi-section-title"
+              category="Peripherals & Accessories"
+              subCategory="HDMIPort"
+            />
 
             <div className="hdmi-table-wrapper">
               <table className="hdmi-table">

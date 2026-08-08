@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from app.core.deps import get_current_user, require_admin
 from app.core.supabase_client import get_supabase
-from app.models.asset import BulkImportRequest, BulkRestockRequest
+from app.models.asset import BulkRestockRequest
 from app.models.user import PublicUser
 from app.services import rag_service
 from app.utils.activity import log_activity
@@ -13,7 +13,6 @@ from app.utils.resources import RESOURCE_LABELS, resource_from_table_location
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 
-MAX_BULK_ROWS = 20000
 TABLE = "master_assets"
 
 # Foto aset disimpan di Supabase Storage (bukan base64 di kolom DB lagi)
@@ -183,45 +182,6 @@ async def upload_photo(file: UploadFile = File(...), admin: PublicUser = Depends
     public_url = supabase.storage.from_(PHOTO_BUCKET).get_public_url(object_path)
 
     return {"url": public_url}
-
-
-@router.post("/bulk-import", status_code=201)
-async def bulk_import(body: BulkImportRequest, admin: PublicUser = Depends(require_admin)):
-    items = body.items
-    if not items:
-        raise HTTPException(400, "No rows to import.")
-    if len(items) > MAX_BULK_ROWS:
-        raise HTTPException(400, f"Too many rows in a single import (max {MAX_BULK_ROWS}).")
-
-    now = _now_iso()
-    rows_to_insert = []
-    for raw in items:
-        row = _clean_row(raw)
-        # entity_id ATAU serial_number wajib ada supaya baris tidak "kosong".
-        if not row.get("entity_id") and not row.get("serial_number"):
-            continue
-        row["created_at"] = now
-        row["updated_at"] = now
-        rows_to_insert.append(row)
-
-    supabase = get_supabase()
-    created: list[dict] = []
-    if rows_to_insert:
-        print(rows_to_insert[0])
-        inserted = supabase.table(TABLE).insert(rows_to_insert).execute()
-        created = inserted.data
-
-    if created:
-        first = created[0]
-        log_activity(
-            resource=_label(first.get("category"), first.get("sub_category")),
-            type="Created",
-            title=f"Bulk import ({len(created)})",
-            description=f"{admin.name} imported {len(created)} rows via CSV",
-            user_name=admin.name,
-        )
-        rag_service.rebuild_index_safe()
-    return created
 
 
 @router.post("/bulk-restock", status_code=201)

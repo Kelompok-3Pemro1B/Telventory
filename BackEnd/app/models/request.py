@@ -1,0 +1,42 @@
+from typing import Literal, Optional
+
+from pydantic import BaseModel
+
+RequestType = Literal["New Installation", "Replacement", "Return"]
+RequestStatus = Literal["Pending", "Approved", "Rejected"]
+
+
+class RequestCreate(BaseModel):
+    requestType: RequestType
+    category: str
+    subCategory: str
+    itemDescription: Optional[str] = None
+    quantity: int = 1
+    reason: Optional[str] = None
+    # Wajib diisi untuk Replacement/Return (aset yang mana yang mau
+    # diganti/dikembalikan). Boleh kosong untuk New Installation.
+    relatedAssetId: Optional[int] = None
+
+
+class RequestReview(BaseModel):
+    note: Optional[str] = None
+
+
+class PublicRequest(BaseModel):
+    id: int
+    requestType: str
+    category: str
+    subCategory: str
+    itemDescription: Optional[str] = None
+    quantity: int
+    reason: Optional[str] = None
+    relatedAssetId: Optional[int] = None
+    relatedAssetLabel: Optional[str] = None
+    requestedById: Optional[int] = None
+    requestedByName: Optional[str] = None
+    department: Optional[str] = None
+    status: RequestStatus
+    reviewedByName: Optional[str] = None
+    reviewNote: Optional[str] = None
+    createdAt: Optional[str] = None
+    reviewedAt: Optional[str] = None

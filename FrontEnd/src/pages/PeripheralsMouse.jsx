@@ -9,6 +9,7 @@ import { conditionBadge } from "../utils/conditionBadge";
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTO_SIZE_MB, PHOTO_HINT_TEXT } from "../constants/upload";
 import { useAuth } from "../context/AuthContext";
 import CsvToolsBar from "../components/CsvToolsBar";
+import MasterTableSectionHeader from "../components/MasterTableSectionHeader";
 import NotFoundState from "../components/NotFoundState";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import PhotoViewModal from "../components/PhotoViewModal";
@@ -190,10 +191,13 @@ export default function PeripheralsMouse() {
           </div>
 
           <section className="ms-section stagger-item">
-            <h2 className="ms-section-title">
-              <MouseIcon size={22} />
-              Master Tabel Data Mouse
-            </h2>
+            <MasterTableSectionHeader
+              icon={MouseIcon}
+              title="Master Tabel Data Mouse"
+              titleClassName="ms-section-title"
+              category="Peripherals & Accessories"
+              subCategory="MS"
+            />
 
             <div className="ms-table-wrapper">
               <table className="ms-table">
