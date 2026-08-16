@@ -106,6 +106,7 @@ export default function Requests() {
                 <th>Type</th>
                 <th>Category</th>
                 <th>Item</th>
+                <th>Reason</th>
                 <th>Qty</th>
                 {isAdmin && <th>Requested By</th>}
                 <th>Status</th>
@@ -115,13 +116,13 @@ export default function Requests() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={isAdmin ? 8 : 6} className="uam-empty-row">
+                  <td colSpan={isAdmin ? 9 : 7} className="uam-empty-row">
                     Loading...
                   </td>
                 </tr>
               ) : requests.length === 0 ? (
                 <tr>
-                  <td colSpan={isAdmin ? 8 : 6} className="uam-empty-row">
+                  <td colSpan={isAdmin ? 9 : 7} className="uam-empty-row">
                     No requests found.
                   </td>
                 </tr>
@@ -144,6 +145,7 @@ export default function Requests() {
                         </>
                       )}
                     </td>
+                    <td style={{ maxWidth: 220, whiteSpace: "normal" }}>{r.reason || "-"}</td>
                     <td>{r.quantity}</td>
                     {isAdmin && (
                       <td>

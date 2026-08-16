@@ -29,7 +29,7 @@ const getStockSeverity = (sisa) => {
   if (numeric <= 3) {
     return { level: "warning", label: "Warning", color: "#FF9920", bg: "#FFF3E0", icon: PackageMinus };
   }
-  return { level: "watch", label: "Watch", color: "#D6A100", bg: "#FFFBEA", icon: Package };
+  return { level: "Monitor", label: "Monitor", color: "#D6A100", bg: "#FFFBEA", icon: Package };
 };
 
 function formatTimeAgo(time) {
