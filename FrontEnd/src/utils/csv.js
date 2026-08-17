@@ -72,14 +72,39 @@ function escapeCell(value) {
   return str;
 }
 
-export function toCsv(rows, columns) {
-  if (!rows || rows.length === 0) return "";
-  const headers = columns || Array.from(
+// Kolom teknis/internal yang TIDAK PERNAH relevan buat dilihat orang di
+// CSV — dikecualikan selalu, apa pun isinya.
+const CSV_ALWAYS_EXCLUDED = ["id", "photo"];
+
+function isBlank(value) {
+  return value === null || value === undefined || String(value).trim() === "";
+}
+
+/**
+ * Kalau `columns` tidak diisi eksplisit, kolom CSV dihitung otomatis dari
+ * data-nya sendiri: SEMUA kolom teknis (CSV_ALWAYS_EXCLUDED) dibuang, dan
+ * kolom yang nilainya KOSONG DI SEMUA BARIS (bukan cuma sebagian) ikut
+ * dibuang juga — supaya CSV yang dihasilkan cuma berisi kolom yang
+ * beneran ada isinya, bukan template semua kolom master data yang banyak
+ * bolongnya. Kolom yang isinya kosong di SEBAGIAN baris (tapi ada isinya
+ * di baris lain) tetap dipertahankan.
+ */
+function resolveColumns(rows) {
+  const allKeys = Array.from(
     rows.reduce((set, row) => {
       Object.keys(row).forEach((k) => set.add(k));
       return set;
     }, new Set())
   );
+  return allKeys.filter((key) => {
+    if (CSV_ALWAYS_EXCLUDED.includes(key)) return false;
+    return rows.some((row) => !isBlank(row[key]));
+  });
+}
+
+export function toCsv(rows, columns) {
+  if (!rows || rows.length === 0) return "";
+  const headers = columns || resolveColumns(rows);
   const lines = [headers.join(",")];
   rows.forEach((row) => {
     lines.push(headers.map((h) => escapeCell(row[h])).join(","));

@@ -14,6 +14,11 @@ import { downloadCsv } from "../utils/csv";
  * "Master Tabel Data [X]" masing-masing halaman — lihat
  * MasterTableSectionHeader.jsx.
  *
+ * Kolom CSV-nya TIDAK dihitung manual di sini lagi — cukup kirim data
+ * mentahnya ke downloadCsv(), dan utils/csv.js otomatis membuang kolom
+ * teknis (id/photo) serta kolom yang kosong di semua baris. Lihat
+ * resolveColumns() di utils/csv.js.
+ *
  * Props:
  *  - data: array baris yang sedang tampil (untuk Export)
  *  - exportFileName: nama file dasar untuk hasil export
@@ -24,15 +29,7 @@ export default function CsvToolsBar({ data = [], exportFileName = "export" }) {
       alert("No data to export.");
       return;
     }
-    const columns = Array.from(
-      data.reduce((set, row) => {
-        Object.keys(row).forEach((k) => {
-          if (k !== "photo") set.add(k);
-        });
-        return set;
-      }, new Set())
-    );
-    downloadCsv(`${exportFileName}-${Date.now()}`, data, columns);
+    downloadCsv(`${exportFileName}-${Date.now()}`, data);
   }
 
   return (

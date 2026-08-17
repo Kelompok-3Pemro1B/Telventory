@@ -35,9 +35,9 @@ export const dashboardService = {
     return data.categoryBars;
   },
 
-  async getActivities() {
+  async getAssetMutations() {
     const data = await this._getSummaryPayload();
-    return data.activities;
+    return data.assetMutations;
   },
 
   async getLowStock() {
@@ -131,11 +131,63 @@ export const dashboardService = {
     if (filters.dept) params.set("dept", filters.dept);
     if (filters.dateFrom) params.set("date_from", filters.dateFrom);
     if (filters.dateTo) params.set("date_to", filters.dateTo);
+    params.set("report_type", "assets");
     params.set("format", "pdf");
 
     return apiClient.downloadFile(
       `/reports/generate?${params.toString()}`,
-      `telventory-report-${Date.now()}.pdf`
+      `telventory-asset-report-${Date.now()}.pdf`
     );
+  },
+
+  /**
+   * Sama seperti downloadReport(), tapi sumber datanya tabel
+   * asset_requests (Asset Mutation), bukan master_assets. Backend
+   * menyusun kolom yang PERSIS sama dengan panel "Asset Mutation" di
+   * Dashboard: Date, Item, Category/Sub, Type, From Dept, To Dept,
+   * Requested By, Approved By, Status.
+   *
+   * @param {{ status?: string, dateFrom?: string, dateTo?: string }} filters
+   */
+  async downloadMutationReport(filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.status) params.set("status", filters.status);
+    if (filters.dateFrom) params.set("date_from", filters.dateFrom);
+    if (filters.dateTo) params.set("date_to", filters.dateTo);
+    params.set("report_type", "mutations");
+    params.set("format", "pdf");
+
+    return apiClient.downloadFile(
+      `/reports/generate?${params.toString()}`,
+      `telventory-mutation-report-${Date.now()}.pdf`
+    );
+  },
+
+  /**
+   * Export CSV Asset Mutation. Berbeda dari exportReport() (yang fetch
+   * ulang ke /assets), fungsi ini menerima data yang SUDAH ada di state
+   * Dashboard (dari getAssetMutations()) supaya tidak perlu fetch dua
+   * kali — cukup diteruskan ke downloadCsv, yang otomatis membuang
+   * kolom kosong (lihat utils/csv.js).
+   */
+  exportMutationsCsv(mutations) {
+    if (!mutations || mutations.length === 0) {
+      alert("No mutation data to export.");
+      return { success: false };
+    }
+    const rows = mutations.map((m) => ({
+      date: m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "-",
+      item: m.itemName,
+      category: m.category,
+      subCategory: m.subCategory,
+      type: m.mutationType,
+      fromDepartment: m.fromDepartment,
+      toDepartment: m.toDepartment,
+      requestedBy: m.requestedBy,
+      approvedBy: m.approvedBy,
+      status: m.status,
+    }));
+    downloadCsv(`asset-mutation-report-${Date.now()}`, rows);
+    return { success: true };
   },
 };

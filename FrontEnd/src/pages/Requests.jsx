@@ -106,6 +106,8 @@ export default function Requests() {
                 <th>Type</th>
                 <th>Category</th>
                 <th>Item</th>
+                <th>From Dept</th>
+                <th>To Dept</th>
                 <th>Reason</th>
                 <th>Qty</th>
                 {isAdmin && <th>Requested By</th>}
@@ -116,13 +118,13 @@ export default function Requests() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={isAdmin ? 9 : 7} className="uam-empty-row">
+                  <td colSpan={isAdmin ? 11 : 9} className="uam-empty-row">
                     Loading...
                   </td>
                 </tr>
               ) : requests.length === 0 ? (
                 <tr>
-                  <td colSpan={isAdmin ? 9 : 7} className="uam-empty-row">
+                  <td colSpan={isAdmin ? 11 : 9} className="uam-empty-row">
                     No requests found.
                   </td>
                 </tr>
@@ -145,6 +147,8 @@ export default function Requests() {
                         </>
                       )}
                     </td>
+                    <td>{r.fromDepartment || "-"}</td>
+                    <td>{r.toDepartment || "-"}</td>
                     <td style={{ maxWidth: 220, whiteSpace: "normal" }}>{r.reason || "-"}</td>
                     <td>{r.quantity}</td>
                     {isAdmin && (
@@ -227,7 +231,8 @@ export default function Requests() {
             {reviewTarget.action === "approve" && (
               <p style={{ fontSize: "0.85rem", color: "#888", lineHeight: 1.5 }}>
                 For Replacement/Return requests, approving this will immediately return the related
-                asset to the warehouse (unassigned) and record it in the mutation history.
+                asset to the warehouse (unassigned) and appear automatically in the Asset
+                Mutation feed on the Dashboard.
               </p>
             )}
 

@@ -17,7 +17,7 @@ from app.utils.status import is_in_store, is_in_use
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 TABLE = "master_assets"
-ACTIVITY_TABLE = "activities"
+REQUESTS_TABLE = "asset_requests"
 
 
 @router.get("/summary")
@@ -124,33 +124,67 @@ async def dashboard_summary(user: PublicUser = Depends(get_current_user)):
         pct = round((in_store / total) * 100) if total > 0 else 0
         category_bars.append({"label": label, "pct": pct})
 
-    activities_res = (
-        supabase.table(ACTIVITY_TABLE).select("*").order("id", desc=True).limit(30).execute()
+    # "Asset Mutation" feed (dulu bernama "Recent Activities") -- diambil
+    # LANGSUNG dari asset_requests, TIDAK ADA input manual terpisah lagi.
+    # Setiap baris di sini SUDAH otomatis berisi: tanggal (createdAt),
+    # nama item, kategori/sub-kategori, jenis (requestType), departemen
+    # asal & tujuan, siapa yang mengajukan, siapa yang menyetujui, dan
+    # status (Pending/Approved/Rejected/Completed) -- lihat perhitungan
+    # from_department/to_department otomatis di routers/requests.py.
+    #
+    # Ditampilkan ke SEMUA user yang login (bukan cuma request miliknya
+    # sendiri) karena ini menggantikan fungsi "papan aktivitas seluruh
+    # perusahaan" yang sebelumnya dipegang tabel `activities`.
+    requests_res = (
+        supabase.table(REQUESTS_TABLE).select("*").order("id", desc=True).limit(30).execute()
     )
-    activities = []
-    for a in activities_res.data or []:
-        act_type = a.get("type")  # 'Created' | 'Updated' | 'Deleted'
-        color = "#f5a623" if act_type == "Created" else "#e53935" if act_type == "Deleted" else "#43a047"
-        created_at = a.get("created_at")
+    request_rows = requests_res.data or []
+
+    asset_ids = [r["related_asset_id"] for r in request_rows if r.get("related_asset_id")]
+    label_by_id: dict[int, str] = {}
+    if asset_ids:
+        assets_res = supabase.table(TABLE).select("id, entity_id, serial_number").in_("id", asset_ids).execute()
+        for a in assets_res.data or []:
+            label_by_id[a["id"]] = a.get("entity_id") or a.get("serial_number") or f"Asset #{a['id']}"
+
+    status_colors = {
+        "Pending": "#f5a623",
+        "Approved": "#1e88e5",
+        "Rejected": "#e53935",
+        "Completed": "#43a047",
+    }
+
+    asset_mutations = []
+    for r in request_rows:
+        created_at = r.get("created_at")
         try:
             created_at_ms = int(datetime.fromisoformat(created_at.replace("Z", "+00:00")).timestamp() * 1000)
         except (ValueError, AttributeError, TypeError):
             created_at_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
-        activities.append(
+
+        related_id = r.get("related_asset_id")
+        item_name = label_by_id.get(related_id) if related_id else (r.get("item_description") or r.get("sub_category"))
+
+        asset_mutations.append(
             {
-                "id": a["id"],
-                "type": act_type,
-                "color": color,
-                "title": a.get("title"),
-                "description": a.get("description"),
-                "user": a.get("user_name"),
+                "id": r["id"],
                 "createdAt": created_at_ms,
+                "itemName": item_name,
+                "category": r.get("category"),
+                "subCategory": r.get("sub_category"),
+                "mutationType": r.get("request_type"),
+                "fromDepartment": r.get("from_department") or "-",
+                "toDepartment": r.get("to_department") or "-",
+                "requestedBy": r.get("requested_by_name"),
+                "approvedBy": r.get("reviewed_by_name"),
+                "status": r.get("status") or "Pending",
+                "color": status_colors.get(r.get("status") or "Pending", "#888"),
             }
         )
 
     return {
         "summaryCards": summary_cards,
         "categoryBars": category_bars,
-        "activities": activities,
+        "assetMutations": asset_mutations,
         "lowStock": low_stock,
     }

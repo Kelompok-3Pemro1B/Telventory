@@ -13,7 +13,6 @@ router = APIRouter(prefix="/requests", tags=["requests"])
 
 REQUESTS_TABLE = "asset_requests"
 ASSETS_TABLE = "master_assets"
-MUTATIONS_TABLE = "asset_mutations"
 
 
 def _label(category: str | None, sub_category: str | None) -> str:
@@ -35,6 +34,8 @@ def _row_to_public(row: dict, asset_label: str | None = None) -> PublicRequest:
         requestedById=row.get("requested_by"),
         requestedByName=row.get("requested_by_name"),
         department=row.get("department"),
+        fromDepartment=row.get("from_department"),
+        toDepartment=row.get("to_department"),
         status=row.get("status") or "Pending",
         reviewedByName=row.get("reviewed_by_name"),
         reviewNote=row.get("review_note"),
@@ -47,16 +48,40 @@ def _row_to_public(row: dict, asset_label: str | None = None) -> PublicRequest:
 async def create_request(body: RequestCreate, user: PublicUser = Depends(get_current_user)):
     """Siapa pun yang login (Admin ATAU User) boleh mengajukan permintaan
     -- ini justru fitur utamanya buat staf biasa (role "user") yang
-    tidak punya akses CRUD langsung ke master data aset."""
+    tidak punya akses CRUD langsung ke master data aset.
+
+    `from_department`/`to_department` DIHITUNG OTOMATIS di sini (bukan
+    input user) -- inilah yang membuat baris ini bisa langsung
+    ditampilkan sebagai "mutasi" di Dashboard tanpa perlu dicatat
+    manual terpisah:
+      - New Installation : belum ada unit fisik -> from = kosong,
+                            to = departemen si pemohon (di situlah
+                            unit barunya nanti dipakai).
+      - Replacement/Return : from = departemen aset yang bersangkutan
+                              SAAT INI (unit itu ditarik DARI sana),
+                              to = kosong (baliknya ke gudang, bukan
+                              ke departemen mana pun)."""
     if body.requestType in ("Replacement", "Return") and not body.relatedAssetId:
         raise HTTPException(400, "relatedAssetId is required for Replacement/Return requests.")
 
     supabase = get_supabase()
 
-    if body.relatedAssetId:
-        asset_check = supabase.table(ASSETS_TABLE).select("id").eq("id", body.relatedAssetId).limit(1).execute()
+    from_department = None
+    to_department = None
+
+    if body.requestType == "New Installation":
+        to_department = user.department
+    else:
+        asset_check = (
+            supabase.table(ASSETS_TABLE)
+            .select("id, dept")
+            .eq("id", body.relatedAssetId)
+            .limit(1)
+            .execute()
+        )
         if not asset_check.data:
             raise HTTPException(404, "Related asset not found.")
+        from_department = asset_check.data[0].get("dept")
 
     row = (
         supabase.table(REQUESTS_TABLE)
@@ -72,6 +97,8 @@ async def create_request(body: RequestCreate, user: PublicUser = Depends(get_cur
                 "requested_by": user.id,
                 "requested_by_name": user.name,
                 "department": user.department,
+                "from_department": from_department,
+                "to_department": to_department,
                 "status": "Pending",
             }
         )
@@ -86,12 +113,14 @@ async def create_request(body: RequestCreate, user: PublicUser = Depends(get_cur
 async def list_requests(
     status: str | None = Query(default=None),
     mine: bool = Query(default=False),
+    limit: int = Query(default=200, le=1000),
     user: PublicUser = Depends(get_current_user),
 ):
-    """Admin lihat SEMUA request (buat di-approve/reject). User biasa cuma
-    lihat request MILIKNYA SENDIRI -- baik dia set `mine=true` atau
-    tidak, dipaksa di sini supaya tidak ada yang bisa intip request
-    orang lain lewat query param."""
+    """Admin lihat SEMUA request (buat di-approve/reject, dan buat feed
+    "Asset Mutation" di Dashboard). User biasa cuma lihat request
+    MILIKNYA SENDIRI di halaman Requests -- baik dia set `mine=true`
+    atau tidak, dipaksa di sini supaya tidak ada yang bisa intip
+    request orang lain lewat query param."""
     supabase = get_supabase()
     query = supabase.table(REQUESTS_TABLE).select("*")
 
@@ -100,7 +129,7 @@ async def list_requests(
     if status:
         query = query.eq("status", status)
 
-    res = query.order("id", desc=True).execute()
+    res = query.order("id", desc=True).limit(limit).execute()
     rows = res.data or []
 
     # Ambil label aset terkait (kalau ada) dalam 1 query batch, biar
@@ -134,9 +163,19 @@ async def approve_request(request_id: int, body: RequestReview, admin: PublicUse
         raise HTTPException(404, "Request not found or already reviewed.")
     req = existing.data[0]
 
+    # Replacement/Return -> aset terkait LANGSUNG dieksekusi mutasinya
+    # begitu di-approve (dilepas dari user/PC, balik ke gudang) --
+    # status langsung "Completed" karena tidak ada tahap lanjutan lagi
+    # yang perlu dikerjakan admin. New Installation SENGAJA berhenti di
+    # "Approved": belum ada unit fisik spesifik yang dipilih, admin
+    # tetap perlu menambahkan asetnya secara manual (lewat Add Asset)
+    # setelah approve ini -- baru dianggap selesai kalau itu sudah
+    # dilakukan, jadi sistem tidak bisa otomatis klaim "Completed".
+    final_status = "Completed" if req["request_type"] in ("Replacement", "Return") else "Approved"
+
     supabase.table(REQUESTS_TABLE).update(
         {
-            "status": "Approved",
+            "status": final_status,
             "reviewed_by_name": admin.name,
             "review_note": body.note,
             "reviewed_at": datetime.now(timezone.utc).isoformat(),
@@ -145,24 +184,12 @@ async def approve_request(request_id: int, body: RequestReview, admin: PublicUse
 
     asset_label = None
 
-    # Replacement/Return -> aset terkait LANGSUNG dieksekusi mutasinya
-    # begitu di-approve (dilepas dari user/PC, balik ke gudang), plus
-    # tercatat di asset_mutations sebagai audit trail. New Installation
-    # SENGAJA tidak menyentuh master_assets di sini -- belum ada unit
-    # fisik spesifik yang dipilih, admin tetap perlu menambahkan asetnya
-    # secara manual (lewat Add Asset / PO) setelah approve ini.
     if req.get("related_asset_id"):
         asset_res = supabase.table(ASSETS_TABLE).select("*").eq("id", req["related_asset_id"]).limit(1).execute()
         if asset_res.data:
             asset = asset_res.data[0]
             asset_label = asset.get("entity_id") or asset.get("serial_number") or f"Asset #{asset['id']}"
 
-            from_assign_to, from_pc_name, from_dept, from_location = (
-                asset.get("assign_to"),
-                asset.get("pc_name"),
-                asset.get("dept"),
-                asset.get("location"),
-            )
             supabase.table(ASSETS_TABLE).update(
                 {
                     "assign_to": "",
@@ -173,27 +200,6 @@ async def approve_request(request_id: int, body: RequestReview, admin: PublicUse
                     "updated_at": datetime.now(timezone.utc).isoformat(),
                 }
             ).eq("id", asset["id"]).execute()
-
-            supabase.table(MUTATIONS_TABLE).insert(
-                {
-                    "asset_id": asset["id"],
-                    "asset_label": asset_label,
-                    "category": asset.get("category"),
-                    "sub_category": asset.get("sub_category"),
-                    "mutation_type": "Return",
-                    "from_assign_to": from_assign_to,
-                    "to_assign_to": "",
-                    "from_pc_name": from_pc_name,
-                    "to_pc_name": "",
-                    "from_dept": from_dept,
-                    "to_dept": "",
-                    "from_location": from_location,
-                    "to_location": "Warehouse",
-                    "reason": f"{req['request_type']} request #{request_id} approved by {admin.name}"
-                    + (f": {req['reason']}" if req.get("reason") else ""),
-                    "processed_by": admin.name,
-                }
-            ).execute()
 
             log_activity(
                 resource=_label(asset.get("category"), asset.get("sub_category")),

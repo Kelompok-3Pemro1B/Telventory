@@ -12,7 +12,6 @@ import {
   UserCog,
   LogOut,
   BrainCircuit,
-  ArrowLeftRight,
   ClipboardList,
 } from "lucide-react";
 
@@ -31,11 +30,6 @@ const navItems = [
     label: "Tel AI",
     path: "/telai",
     icon: BrainCircuit,
-  },
-  {
-    label: "Asset Mutations",
-    path: "/mutations",
-    icon: ArrowLeftRight,
   },
   {
     label: "Requests",

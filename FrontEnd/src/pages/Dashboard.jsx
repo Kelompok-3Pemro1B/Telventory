@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "../styles/dashboard.css";
+import "../styles/admin.css";
 import {
   BarChart3,
   ClipboardList,
@@ -49,30 +50,31 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [summaryCards, setSummaryCards] = useState([]);
   const [bars, setBars] = useState([]);
-  const [activities, setActivities] = useState([]);
+  const [assetMutations, setAssetMutations] = useState([]);
   const [lowStock, setLowStock] = useState([]);
   const [loading, setLoading] = useState(true);
   const [historyModal, setHistoryModal] = useState(null);
   const [showLowStockModal, setShowLowStockModal] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [isDownloadingReport, setIsDownloadingReport] = useState(false);
+  const [isDownloadingMutationReport, setIsDownloadingMutationReport] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadDashboard() {
       setLoading(true);
-      const [summary, categoryBars, activityList, lowStockList] = await Promise.all([
+      const [summary, categoryBars, mutationList, lowStockList] = await Promise.all([
         dashboardService.getSummary(),
         dashboardService.getCategoryBars(),
-        dashboardService.getActivities(),
+        dashboardService.getAssetMutations(),
         dashboardService.getLowStock(),
       ]);
 
       if (!isMounted) return;
       setSummaryCards(summary);
       setBars(categoryBars);
-      setActivities(activityList);
+      setAssetMutations(mutationList);
       setLowStock(lowStockList);
       setLoading(false);
     }
@@ -84,12 +86,17 @@ export default function Dashboard() {
   }, []);
 
   const keyword = search.trim().toLowerCase();
-  const filteredActivities = activities.filter((item) => {
+  const filteredMutations = assetMutations.filter((item) => {
     const searchTarget = `
-      ${item.title}
-      ${item.description}
-      ${item.user}
-      ${item.type}
+      ${item.itemName}
+      ${item.category}
+      ${item.subCategory}
+      ${item.mutationType}
+      ${item.requestedBy}
+      ${item.approvedBy}
+      ${item.fromDepartment}
+      ${item.toDepartment}
+      ${item.status}
     `.toLowerCase();
 
     return searchTarget.includes(keyword);
@@ -103,7 +110,7 @@ export default function Dashboard() {
 
   const hasResult =
     filteredBars.length > 0 ||
-    filteredActivities.length > 0 ||
+    filteredMutations.length > 0 ||
     filteredLowStock.length > 0;
 
   const exportMenus = [
@@ -145,6 +152,23 @@ export default function Dashboard() {
     }
   }
 
+  async function handleDownloadMutationReport() {
+    setIsDownloadingMutationReport(true);
+    try {
+      await dashboardService.downloadMutationReport();
+      setShowExportMenu(false);
+    } catch (err) {
+      alert(err.message || "Failed to download mutation PDF report.");
+    } finally {
+      setIsDownloadingMutationReport(false);
+    }
+  }
+
+  function handleExportMutationsCsv() {
+    dashboardService.exportMutationsCsv(assetMutations);
+    setShowExportMenu(false);
+  }
+
   return (
     <>
       <PageHeader search={search} onSearchChange={setSearch} />
@@ -182,7 +206,22 @@ export default function Dashboard() {
                 disabled={isDownloadingReport}
               >
                 <FileText size={16} />
-                <span>{isDownloadingReport ? "Preparing PDF..." : "Unduh Laporan (PDF)"}</span>
+                <span>{isDownloadingReport ? "Preparing PDF..." : "Unduh Laporan Aset (PDF)"}</span>
+              </button>
+              <button
+                className="export-dropdown-item"
+                onClick={() => handleDownloadMutationReport()}
+                disabled={isDownloadingMutationReport}
+              >
+                <FileText size={16} />
+                <span>{isDownloadingMutationReport ? "Preparing PDF..." : "Unduh Laporan Mutasi (PDF)"}</span>
+              </button>
+              <button
+                className="export-dropdown-item"
+                onClick={handleExportMutationsCsv}
+              >
+                <FileSpreadsheet size={16} />
+                <span>Asset Mutation (CSV)</span>
               </button>
               {exportMenus.map((menu) => (
                 <button
@@ -227,7 +266,7 @@ export default function Dashboard() {
               <div className="section-header-row">
                 <h2 className="section-title" style={{ marginBottom: 0 }}>
                   <ClipboardList size={22} />
-                  Recent Activities
+                  Asset Mutation
                 </h2>
                 <button
                   className="activity-badge"
@@ -242,29 +281,34 @@ export default function Dashboard() {
                 </button>
               </div>
               <div className="activity-list">
-                {filteredActivities.slice(0, 3).map((a, i, arr) => (
-                  <div key={a.id ?? i} className="activity-item">
+                {filteredMutations.slice(0, 3).map((m, i, arr) => (
+                  <div key={m.id ?? i} className="activity-item">
                     <button
                       className="activity-badge"
                       style={{
-                        background: a.color,
+                        background: m.color,
                         border: "none",
                         cursor: "pointer",
                       }}
-                      onClick={() => openHistory(a.type.toLowerCase())}
+                      onClick={() => openHistory(m.status.toLowerCase())}
                     >
-                      {a.type}
+                      {m.status}
                     </button>
                     <div className="activity-content">
                       <div className="activity-row">
-                        <p className="activity-title">{a.title}</p>
-                        <small className="activity-meta">{formatTimeAgo(a.createdAt)}</small>
+                        <p className="activity-title">
+                          {m.itemName} — {m.mutationType}
+                        </p>
+                        <small className="activity-meta">{formatTimeAgo(m.createdAt)}</small>
                       </div>
                       <div className="activity-row">
                         <p className="activity-description">
-                          {a.description}
+                          {m.category} / {m.subCategory} • {m.fromDepartment} → {m.toDepartment}
                         </p>
-                        <small className="activity-user">{a.user}</small>
+                        <small className="activity-user">
+                          {m.requestedBy}
+                          {m.approvedBy ? ` → ${m.approvedBy}` : ""}
+                        </small>
                       </div>
                     </div>
                     {i < arr.length - 1 && <hr className="activity-divider" />}
@@ -329,14 +373,15 @@ export default function Dashboard() {
             className="dash-modal-box"
             onClick={(e) => e.stopPropagation()}
             style={{
-              maxWidth: "750px",
+              width: "95vw",
+              maxWidth: "1400px",
             }}
           >
             <div className="dash-modal-header">
               <h2 className="dash-modal-title">
                 {historyModal === "all"
-                  ? "Activity History"
-                  : `${historyModal.charAt(0).toUpperCase() + historyModal.slice(1)} History`}
+                  ? "Asset Mutation History"
+                  : `${historyModal.charAt(0).toUpperCase() + historyModal.slice(1)} Mutations`}
               </h2>
               <button
                 className="dash-modal-close"
@@ -346,39 +391,52 @@ export default function Dashboard() {
               </button>
             </div>
             <div className="dash-modal-body">
-              {activities
-                .filter(
-                  (item) =>
-                    historyModal === "all" ||
-                    item.type.toLowerCase() === historyModal
-                )
-                .map((item) => (
-                  <div
-                    key={item.id}
-                    className="activity-item"
-                  >
-                    <span
-                      className="activity-badge"
-                      style={{
-                        background: item.color,
-                      }}
-                    >
-                      {item.type}
-                    </span>
-                    <div className="activity-content">
-                      <p className="activity-title">
-                        {item.title}
-                      </p>
-                      <p className="activity-description">
-                        {item.description}
-                      </p>
-                      <small className="activity-meta">
-                        {item.user} • {formatTimeAgo(item.createdAt)}
-                      </small>
-                    </div>
-                    <hr className="activity-divider" />
-                  </div>
-                ))}
+              <div className="uam-table-wrap">
+                <table className="uam-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Item</th>
+                      <th>Category</th>
+                      <th>Type</th>
+                      <th>From Dept</th>
+                      <th>To Dept</th>
+                      <th>Requested By</th>
+                      <th>Approved By</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assetMutations
+                      .filter(
+                        (item) =>
+                          historyModal === "all" ||
+                          item.status.toLowerCase() === historyModal
+                      )
+                      .map((item) => (
+                        <tr key={item.id}>
+                          <td>{new Date(item.createdAt).toLocaleDateString()}</td>
+                          <td>{item.itemName}</td>
+                          <td>
+                            {item.category}
+                            <br />
+                            <span style={{ fontSize: "0.78rem", color: "#888" }}>{item.subCategory}</span>
+                          </td>
+                          <td>{item.mutationType}</td>
+                          <td>{item.fromDepartment}</td>
+                          <td>{item.toDepartment}</td>
+                          <td>{item.requestedBy || "-"}</td>
+                          <td>{item.approvedBy || "-"}</td>
+                          <td>
+                            <span className="activity-badge" style={{ background: item.color }}>
+                              {item.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

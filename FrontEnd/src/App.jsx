@@ -35,7 +35,6 @@ import DeviceOfficeOutputUPS from "./pages/DeviceOfficeOutputUPS";
 import TelAI from "./pages/TelAI";
 import UpdatePassword from "./pages/UpdatePassword";
 import Admin from "./pages/Admin";
-import AssetMutations from "./pages/AssetMutations";
 import Requests from "./pages/Requests";
 import MainLayout from "./layouts/MainLayout";
 import "./styles/global.css";
@@ -176,10 +175,6 @@ export default function App() {
           <Route
             path="/telai"
             element={<TelAI />}
-          />
-          <Route
-            path="/mutations"
-            element={<AssetMutations />}
           />
           <Route
             path="/requests"
