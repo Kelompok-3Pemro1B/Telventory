@@ -12,7 +12,8 @@ import {
   UserCog,
   LogOut,
   BrainCircuit,
-  ClipboardList,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navItems = [
@@ -32,15 +33,9 @@ const navItems = [
     icon: BrainCircuit,
   },
   {
-    label: "Requests",
-    path: "/requests",
-    icon: ClipboardList,
-  },
-  {
     label: "Admin",
     path: "/admin",
     icon: UserCog,
-    adminOnly: true,
   },
 ];
 
@@ -50,6 +45,18 @@ export default function Sidebar() {
   const { logout, isAdmin } = useAuth();
 
 const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  // Sidebar di layar kecil (HP/tablet) SENGAJA disembunyikan secara default
+  // (jadi drawer/off-canvas) dan cuma dibuka lewat tombol hamburger --
+  // itulah yang bikin tampilannya otomatis menyesuaikan, bukan lagi versi
+  // desktop yang diperkecil. Lihat media query `.sidebar` di dashboard.css.
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Tutup drawer otomatis tiap kali pindah halaman -- supaya user tidak
+  // perlu tap tombol close manual setelah memilih menu.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
 
   const [openStorage, setOpenStorage] = useState(
     location.pathname.startsWith("/storage")
@@ -112,12 +119,32 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
     );
   };
   return (
+    <>
+      {/* Cuma kelihatan di layar sempit (lihat CSS) -- buka/tutup drawer sidebar. */}
+      <button
+        type="button"
+        className="sidebar-hamburger"
+        onClick={() => setMobileOpen((prev) => !prev)}
+        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        aria-expanded={mobileOpen}
+      >
+        {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
 
-    <aside
-      className="sidebar"
-      ref={sidebarRef}
-      onScroll={handleSidebarScroll}
-    >
+      {/* Backdrop gelap di belakang drawer -- tap di luar buat nutup. */}
+      {mobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`sidebar${mobileOpen ? " sidebar--open" : ""}`}
+        ref={sidebarRef}
+        onScroll={handleSidebarScroll}
+      >
 
       <div className="sidebar-logo">
         <img
@@ -189,6 +216,13 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
                 className="submenu-item"
               >
                 Flashdisk (FD)
+              </NavLink>
+
+              <NavLink
+                to="/storage/hdd/health"
+                className="submenu-item"
+              >
+                HDD Health PM
               </NavLink>
             </div>
           )}
@@ -385,7 +419,7 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
           )}
         </div>
 
-        {navItems.slice(2).filter((item) => !item.adminOnly || isAdmin).map((item) => {
+        {navItems.slice(2).filter((item) => item.label !== "Admin" || isAdmin).map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
@@ -445,5 +479,6 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
       )}
       <div className="sidebar-waves" />
     </aside>
+    </>
   );
 }
