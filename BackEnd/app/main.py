@@ -24,7 +24,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://telventory-frontend.vercel.app"
+        "http://localhost:5173",
+        "https://telventory.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
