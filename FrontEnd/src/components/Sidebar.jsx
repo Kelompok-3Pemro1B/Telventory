@@ -210,20 +210,6 @@ const [showLogoutModal, setShowLogoutModal] = useState(false);
               >
                 Storage (HDD/NAS)
               </NavLink>
-
-              <NavLink
-                to="/storage/flashdisk"
-                className="submenu-item"
-              >
-                Flashdisk (FD)
-              </NavLink>
-
-              <NavLink
-                to="/storage/hdd/health"
-                className="submenu-item"
-              >
-                HDD Health PM
-              </NavLink>
             </div>
           )}
         </div>
