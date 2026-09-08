@@ -14,6 +14,7 @@ import {
   BrainCircuit,
   Menu,
   X,
+  ClipboardList,
 } from "lucide-react";
 
 const navItems = [
@@ -31,6 +32,11 @@ const navItems = [
     label: "Tel AI",
     path: "/telai",
     icon: BrainCircuit,
+  },
+  {
+    label: "Requests",
+    path: "/requests",
+    icon: ClipboardList,
   },
   {
     label: "Admin",
